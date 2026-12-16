@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Plataforma de Ensino de Computação</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav role="navigation">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="modulos.html">Módulos</a></li>
+                <li><a href="ranking.html">Ranking</a></li>
+                <li><a href="perfil.html" class="active">Perfil</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Meu Perfil</h1>
+
+        <section class="perfil-card">
+            <div class="perfil-avatar">
+                <div class="avatar-initials">US</div>
+            </div>
+            <div class="perfil-info">
+                <h2>Usuário Convidado</h2>
+                <p class="perfil-nivel">Nível 4 - Desenvolvedor Iniciante</p>
+                <div class="perfil-stat">
+                    <span>XP: 2,450</span>
+                    <span>Conquistas: 12</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="perfil-customizacao">
+            <h2>Personalizar Perfil</h2>
+            <div class="customization-options">
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="light" checked>
+                    <span>Tema Claro</span>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="dark">
+                    <span>Tema Escuro</span>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="theme" value="purple">
+                    <span>Tema Roxo</span>
+                </label>
+            </div>
+        </section>
+
+        <section class="perfil-estoque">
+            <h2>Meu Inventário</h2>
+            <div class="inventory-grid">
+                <article class="inventory-item" data-item="badge-1">
+                    <span class="item-icone">🏅</span>
+                    <span class="item-nome">Primeiros Passos</span>
+                    <span class="item-quantidade">1</span>
+                </article>
+                <article class="inventory-item" data-item="badge-2">
+                    <span class="item-icone">🥈</span>
+                    <span class="item-nome">Código Limpo</span>
+                    <span class="item-quantidade">1</span>
+                </article>
+                <article class="inventory-item" data-item="badge-3">
+                    <span class="item-icone">🥉</span>
+                    <span class="item-nome">Mestre Python</span>
+                    <span class="item-quantidade">0</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="perfil-conquistas">
+            <h2>Minhas Conquistas</h2>
+            <ul class="conquistas-lista">
+                <li>
+                    <span class="conquista-icone">🎯</span>
+                    <span>Concluiu Introdução a Python</span>
+                </li>
+                <li>
+                    <span class="conquista-icone">🎯</span>
+                    <span>Concluiu Estruturas de Controle</span>
+                </li>
+                <li>
+                    <span class="conquista-icone">⚡</span>
+                    <span>7 dias consecutivos</span>
+                </li>
+                <li>
+                    <span class="conquista-icone">⚡</span>
+                    <span>10 módulos em uma semana</span>
+                </li>
+            </ul>
+        </section>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary">Editar Perfil</button>
+            <button class="btn btn-secondary">Sair</button>
+        </div>
+    </main>
+
+    <footer role="contentinfo">
+        <p>&copy; 2026 Plataforma de Ensino de Computação - TCC UNINTER</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
