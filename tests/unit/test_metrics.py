@@ -7,7 +7,9 @@ from src.metrics.engagement import EngagementMetrics, SessionEvent
 from src.metrics.retention import RetentionMetrics, UserActivity
 
 
-def make_event(user_id, day, hour, minute, event_type, page="index.html", duration=30.0):
+def make_event(
+    user_id, day, hour, minute, event_type, page="index.html", duration=30.0
+):
     return SessionEvent(
         user_id=user_id,
         timestamp=datetime(2026, 12, day, hour, minute),

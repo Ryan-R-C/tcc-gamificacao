@@ -4,7 +4,6 @@ import unittest
 
 from src.analyzers.literature import LiteratureAnalyzer
 
-
 PRISMA_ARTICLE_HTML = """
 <!DOCTYPE html>
 <html lang="en">
@@ -91,7 +90,10 @@ class TestLiteratureAnalyzer(unittest.TestCase):
     def test_analyze_article_local_file(self):
         import tempfile
         import os
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".html", delete=False, encoding="utf-8") as f:
+
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".html", delete=False, encoding="utf-8"
+        ) as f:
             f.write(PRISMA_ARTICLE_HTML)
             path = f.name
         try:
