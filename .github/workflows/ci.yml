@@ -3,8 +3,7 @@ name: CI - TCC Gamificação
 on:
   push:
     branches: [ main, develop ]
-  pull_request:
-    branches: [ main ]
+  pull_request:  # run on stacked PRs too (any base branch)
 
 jobs:
   test:
