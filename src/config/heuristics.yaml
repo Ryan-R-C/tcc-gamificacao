@@ -1,0 +1,278 @@
+# Configuração de Heurísticas para Avaliação de Gamificação
+# TCC - UNINTER - Avaliação Heurística e Revisão Sistemática
+
+heuristicas:
+  usabilidade:
+    h1_visibilidade_estado:
+      id: h1_visibilidade_estado
+      nome: "Visibilidade do estado do sistema"
+      categoria: "usabilidade"
+      descricao: "O sistema deve informar ao usuário o que está acontecendo através de feedback apropriado dentro de um tempo razoável."
+      severidade: "alta"
+      seletor_css: "[data-progress], .progress-bar, .level-indicator, .status, .notification, .feedback"
+      obrigatorio: true
+      peso: 1.0
+
+    h2_correspondencia_mundo_real:
+      id: h2_correspondencia_mundo_real
+      nome: "Correspondência entre sistema e mundo real"
+      categoria: "usabilidade"
+      descricao: "O sistema deve falar a língua do usuário, usando palavras, frases e conceitos familiares."
+      severidade: "media"
+      palavras_chave: ["nível", "pontos", "badge", "ranking", "missão", "desafio"]
+      obrigatorio: true
+      peso: 0.8
+
+    h3_controle_liberdade:
+      id: h3_controle_liberdade
+      nome: "Controle e liberdade do usuário"
+      categoria: "usabilidade"
+      descricao: "Usuários precisam de uma 'saída de emergência' claramente marcada para ações indesejadas."
+      severidade: "media"
+      seletor_css: "[data-cancel], .btn-cancel, .btn-voltar, .close"
+      obrigatorio: true
+      peso: 0.8
+
+    h4_consistencia_padroes:
+      id: h4_consistencia_padroes
+      nome: "Consistência e padrões"
+      categoria: "usabilidade"
+      descricao: "Usuários não devem se perguntar se diferentes palavras, situações ou ações significam a mesma coisa."
+      severidade: "media"
+      seletor_css: "nav, menu"
+      obrigatorio: true
+      peso: 0.9
+
+    h5_prevencao_erros:
+      id: h5_prevencao_erros
+      nome: "Prevenção de erros"
+      categoria: "usabilidade"
+      descricao: "Eliminar condições propensas a erros ou verificar e apresentar confirmação antes de ação."
+      severidade: "media"
+      seletor_css: "form input[required], form select[required], form textarea[required]"
+      obrigatorio: false
+      peso: 0.7
+
+    h6_reconhecimento_vs_recordacao:
+      id: h6_reconhecimento_vs_recordacao
+      nome: "Reconhecimento em vez de recordação"
+      categoria: "usabilidade"
+      descricao: "Tornar objetos, ações e opções visíveis para minimizar carga de memória."
+      severidade: "media"
+      seletor_css: "button, a, input[type=submit]"
+      obrigatorio: true
+      peso: 0.8
+
+    h7_flexibilidade_eficiencia:
+      id: h7_flexibilidade_eficiencia
+      nome: "Flexibilidade e eficiência de uso"
+      categoria: "usabilidade"
+      descricao: "Aceleradores para usuários experientes podem aumentar a interação."
+      severidade: "baixa"
+      seletor_css: "[data-shortcut], .shortcut, [accesskey]"
+      obrigatorio: false
+      peso: 0.5
+
+    h8_design_minimalista:
+      id: h8_design_minimalista
+      nome: "Estética e design minimalista"
+      categoria: "usabilidade"
+      descricao: "Diálogos não devem conter informações irrelevantes ou raramente necessárias."
+      severidade: "baixa"
+      seletor_css: "[style]"
+      obrigatorio: false
+      peso: 0.5
+
+    h9_ajuda_reconhecer_erros:
+      id: h9_ajuda_reconhecer_erros
+      nome: "Ajuda para reconhecer, diagnosticar e recuperar erros"
+      categoria: "usabilidade"
+      descricao: "Mensagens de erro devem ser expressas em linguagem clara e precisa."
+      severidade: "alta"
+      seletor_css: ".error, .alert-error, [data-erro]"
+      obrigatorio: true
+      peso: 0.9
+
+    h10_ajuda_documentacao:
+      id: h10_ajuda_documentacao
+      nome: "Ajuda e documentação"
+      categoria: "usabilidade"
+      descricao: "Fornecer ajuda e documentação quando necessário."
+      severidade: "baixa"
+      seletor_css: ".ajuda, .tutorial, .guide, .help, [data-tutorial]"
+      obrigatorio: false
+      peso: 0.6
+
+  acessibilidade:
+    a1_alternativas_texto:
+      id: a1_alternativas_texto
+      nome: "Alternativas de texto para conteúdo não textual"
+      categoria: "acessibilidade"
+      descricao: "Fornecer alternativas de texto para qualquer conteúdo não textual."
+      severidade: "alta"
+      seletor_css: "img:not([alt]):not([aria-label])"
+      wcag_criterio: "1.1.1"
+      obrigatorio: true
+      peso: 1.0
+
+    b1_navegacao_teclado:
+      id: b1_navegacao_teclado
+      nome: "Funcionalidade acessível via teclado"
+      categoria: "acessibilidade"
+      descricao: "Toda funcionalidade deve ser operável via interface de teclado."
+      severidade: "alta"
+      seletor_css: "button, a, input, select, textarea"
+      wcag_criterio: "2.1.1"
+      obrigatorio: true
+      peso: 1.0
+
+    c1_idioma_pagina:
+      id: c1_idioma_pagina
+      nome: "Declaração de idioma da página"
+      categoria: "acessibilidade"
+      descricao: "O idioma padrão de cada página deve ser determinado programaticamente."
+      severidade: "media"
+      seletor_css: "html[lang]"
+      wcag_criterio: "3.1.1"
+      obrigatorio: true
+      peso: 0.8
+
+    d1_landmarks_aria:
+      id: d1_landmarks_aria
+      nome: "Landmarks ARIA para tecnologias assistivas"
+      categoria: "acessibilidade"
+      descricao: "Elementos semânticos ou roles ARIA para navegação por tecnologias assistivas."
+      severidade: "media"
+      seletor_css: "header, nav, main, aside, footer, [role=banner], [role=navigation], [role=main]"
+      wcag_criterio: "4.1.2"
+      obrigatorio: true
+      peso: 0.8
+
+  gamificacao:
+    g1_clareza_objetivos:
+      id: g1_clareza_objetivos
+      nome: "Clareza de objetivos"
+      categoria: "gamificacao"
+      descricao: "Objetivos de jogo e de aprendizagem estão claramente definidos e comunicados."
+      severidade: "alta"
+      seletor_css: "[data-objetivo], .objective, .goal, .missao, .objetivo"
+      obrigatorio: true
+      peso: 1.0
+
+    g2_feedback_imediato:
+      id: g2_feedback_imediato
+      nome: "Feedback imediato"
+      categoria: "gamificacao"
+      descricao: "O usuário recebe feedback imediato sobre suas ações no jogo."
+      severidade: "alta"
+      seletor_css: ".feedback, .toast, .notification, [data-feedback], .alert, .message"
+      obrigatorio: true
+      peso: 1.0
+
+    g3_progressao_visivel:
+      id: g3_progressao_visivel
+      nome: "Progressão visível"
+      categoria: "gamificacao"
+      descricao: "Elementos visíveis de progressão (níveis, badges, barras de progresso)."
+      severidade: "alta"
+      seletor_css: ".progress-bar, .level, .badge, .xp, [data-nivel], [data-pontos]"
+      obrigatorio: true
+      peso: 1.0
+
+    g4_reforco_positivo:
+      id: g4_reforco_positivo
+      nome: "Reforço positivo"
+      categoria: "gamificacao"
+      descricao: "Recompensas são entregues por comportamentos desejados de aprendizagem."
+      severidade: "media"
+      seletor_css: ".recompensa, .conquista, .badge-ganho, [data-recompensa]"
+      obrigatorio: false
+      peso: 0.7
+
+    g5_narrativa_coerente:
+      id: g5_narrativa_coerente
+      nome: "Narrativa coerente"
+      categoria: "gamificacao"
+      descricao: "História ou contexto narrativo une as mecânicas de jogo de forma significativa."
+      severidade: "media"
+      seletor_css: ".historia, .narrativa, .enredo, .lore"
+      obrigatorio: false
+      peso: 0.6
+
+    g6_clareza_mecanicas:
+      id: g6_clareza_mecanicas
+      nome: "Clareza de mecânicas"
+      categoria: "gamificacao"
+      descricao: "Regras do jogo são transparentes e compreensíveis."
+      severidade: "media"
+      seletor_css: ".regras, .como-jogar, .tutorial, [data-regras]"
+      obrigatorio: true
+      peso: 0.8
+
+    g7_equilibrio_desafio:
+      id: g7_equilibrio_desafio
+      nome: "Equilíbrio de desafio"
+      categoria: "gamificacao"
+      descricao: "Nível de desafio está alinhado com habilidades do usuário (Flow)."
+      severidade: "alta"
+      seletor_css: ".dificuldade, .nivel-dificuldade, [data-dificuldade]"
+      obrigatorio: false
+      peso: 0.8
+
+    g8_autonomia_usuario:
+      id: g8_autonomia_usuario
+      nome: "Autonomia do usuário"
+      categoria: "gamificacao"
+      descricao: "Usuário tem controle sobre escolhas e caminho de aprendizagem."
+      severidade: "media"
+      seletor_css: "[data-escolha], .caminho, .opcao"
+      obrigatorio: false
+      peso: 0.6
+
+    g9_elementos_sociais:
+      id: g9_elementos_sociais
+      nome: "Elementos sociais"
+      categoria: "gamificacao"
+      descricao: "Possibilidade de comparação, cooperação ou competição com pares."
+      severidade: "baixa"
+      seletor_css: ".ranking, .leaderboard, .social, .compartilhar"
+      obrigatorio: false
+      peso: 0.5
+
+    g10_personalizacao:
+      id: g10_personalizacao
+      nome: "Personalização"
+      categoria: "gamificacao"
+      descricao: "Usuário pode personalizar avatar, tema ou preferências de jogo."
+      severidade: "baixa"
+      seletor_css: "[data-avatar], .avatar, .tema, .configuracao, .preferencia"
+      obrigatorio: false
+      peso: 0.5
+
+  educacional:
+    e1_multiplos_engajamento:
+      id: e1_multiplos_engajamento
+      nome: "Múltiplos meios de engajamento"
+      categoria: "educacional"
+      descricao: "Oferecer várias formas de motivar e engajar estudantes (UDL)."
+      severidade: "media"
+      obrigatorio: false
+      peso: 0.7
+
+    e2_multiplos_representacao:
+      id: e2_multiplos_representacao
+      nome: "Múltiplos meios de representação"
+      categoria: "educacional"
+      descricao: "Apresentar informações de formas variadas (texto, áudio, visual) (UDL)."
+      severidade: "media"
+      obrigatorio: false
+      peso: 0.7
+
+    e3_multiplos_acao_expressao:
+      id: e3_multiplos_acao_expressao
+      nome: "Múltiplos meios de ação e expressão"
+      categoria: "educacional"
+      descricao: "Permitir que estudantes demonstrem aprendizagem de formas diferentes (UDL)."
+      severidade: "media"
+      obrigatorio: false
+      peso: 0.7

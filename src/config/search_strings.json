@@ -1,0 +1,54 @@
+{
+  "versao": "1.0",
+  "descricao": "Strings de busca para revisão sistemática PRISMA - Gamificação em ensino de computação",
+  "bases": {
+    "scopus": {
+      "url": "https://www.scopus.com",
+      "string": "TITLE-ABS-KEY((gamification OR \"gamified learning\" OR \"game-based learning\" OR \"serious games\") AND (\"computer science education\" OR \"programming education\" OR \"CS education\" OR \"coding education\") AND (\"learning outcomes\" OR engagement OR motivation OR retention))",
+      "tipo": "title-abstract-keywords"
+    },
+    "acm": {
+      "url": "https://dl.acm.org",
+      "string": "(gamification OR \"game-based learning\") AND (\"computer science\" OR programming OR computing) AND (education OR learning OR classroom)",
+      "tipo": "full-text"
+    },
+    "ieee": {
+      "url": "https://ieeexplore.ieee.org",
+      "string": "((\"gamification\" OR \"game-based learning\") AND (\"computer science\" OR programming OR computing) AND (education OR learning))",
+      "tipo": "metadata"
+    },
+    "web_of_science": {
+      "url": "https://webofscience.com",
+      "string": "TS=(gamification OR \"game-based learning\" OR \"serious games\") AND TS=(\"computer science education\" OR \"programming education\") AND TS=(engagement OR motivation OR \"learning outcomes\")",
+      "tipo": "topic-search"
+    },
+    "google_scholar": {
+      "url": "https://scholar.google.com",
+      "string": "\"gamification\" \"computer science\" education engagement motivation",
+      "tipo": "busca-ampla"
+    }
+  },
+  "periodo": {
+    "inicio": 2015,
+    "fim": 2026,
+    "idiomas": ["ingles", "portugues", "espanhol"]
+  },
+  "critérios_inclusao": [
+    "Estudos sobre gamificação aplicada ao ensino de computação",
+    "Artigos revisados por pares (peer-reviewed)",
+    "Estudos que apresentem métricas de avaliação ou análise de impacto",
+    "Disponível em inglês, português ou espanhol"
+  ],
+  "critérios_exclusao": [
+    "Estudos não relacionados à educação em computação",
+    "Descrições superficiais sem dados analíticos",
+    "Publicações não científicas (blogs, white papers)",
+    "Duplicatas entre bases de dados",
+    "Idiomas diferentes de inglês, português ou espanhol"
+  ],
+  "campos_extracao": [
+    "id", "estudo", "autores", "ano", "base_dados", "pais",
+    "objetivo", "estrategia_gamificacao", "mecanicas", "metodologia",
+    "participantes", "duracao", "metricas", "resultados", "qualidade", "notas"
+  ]
+}

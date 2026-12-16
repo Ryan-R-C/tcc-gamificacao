@@ -1,0 +1,105 @@
+# Avaliação Heurística e Revisão Sistemática de Estratégias de Gamificação em Plataformas de Ensino de Computação
+
+Trabalho de Conclusão de Curso (TCC) - UNINTER / Escola Superior Politécnica
+
+---
+
+## Estrutura do Projeto
+
+```
+tcc-gamificacao/
+├── .github/                 # Templates e workflows do GitHub
+│   └── workflows/
+│       └── ci.yml           # Integração contínua
+├── docs/                    # Documentações do TCC
+│   ├── protocolo_prisma.md
+│   ├── templates_extracao.md
+│   ├── heuristicas.md
+│   └── metodologia.md
+├── src/                     # Código fonte da ferramenta
+│   ├── __init__.py
+│   ├── config/
+│   │   ├── heuristics.yaml
+│   │   └── search_strings.json
+│   ├── analyzers/
+│   │   ├── accessibility.py   # WCAG 2.1 checks
+│   │   ├── usability.py       # Nielsen heuristics
+│   │   ├── gamification.py    # Gamification-specific rules
+│   │   └── content.py         # Content analysis
+│   ├── reporters/
+│   │   ├── html_report.py
+│   │   └── recommendations.py
+│   └── utils/
+│       └── scraper.py         # Web scraping utilities
+├── data/                    # Dados (excluído do git por padrão)
+│   ├── raw/
+│   ├── processed/
+│   └── templates/
+│       └── extracao_prisma.csv
+├── tests/                   # Testes unitários e de integração
+│   ├── unit/
+│   └── integration/
+├── .gitignore
+├── requirements.txt
+├── setup.py
+└── README.md
+```
+
+---
+
+## Como Iniciar
+
+### 1. Configurar Ambiente
+
+```bash
+# Clonar o repositório
+git clone https://github.com/seu-usuario/tcc-gamificacao.git
+cd tcc-gamificacao
+
+# Criar ambiente virtual
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate     # Windows
+
+# Instalar dependências
+pip install -r requirements.txt
+```
+
+### 2. Executar a Ferramenta de Avaliação
+
+```bash
+python -m src.cli avaliar \
+    --plataforma ./caminho/para/plataforma \
+    --heuristicas src/config/heuristics.yaml \
+    --output ./relatorio_avaliacao.html
+```
+
+### 3. Revisão Sistemática (PRISMA)
+
+Execute a busca nas bases de dados utilizando as strings definidas em `src/config/search_strings.json` e registre os resultados no template `data/templates/extracao_prisma.csv`.
+
+---
+
+## Documentações Incluídas
+
+| Documento | Local | Descrição |
+|-----------|-------|-----------|
+| Protocolo PRISMA | `docs/protocolo_prisma.md` | Diretrizes da revisão sistemática |
+| Templates de Extração | `docs/templates_extracao.md` | Modelos para coleta de dados |
+| Heurísticas | `docs/heuristicas.md` | Conjunto adaptado de heurísticas |
+| Metodologia | `docs/metodologia.md` | Metodo completo de avaliação |
+
+---
+
+## Contribuição
+
+1. Crie uma branch para cada tarefa (`git checkout -b feature/sua-feature`)
+2. Faça commit das mudanças (`git commit -m 'feat: sua mudança'`)
+3. Abra um Pull Request
+4. Aguarde revisão e aprovação
+
+---
+
+## Licença
+
+Este projeto é parte de um Trabalho de Conclusão de Curso (TCC) da UNINTER.

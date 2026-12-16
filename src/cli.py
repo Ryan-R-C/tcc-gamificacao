@@ -1,0 +1,191 @@
+"""Interface de linha de comando para a ferramenta de avaliação heurística."""
+
+import argparse
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import List, Optional
+
+from src.utils.scraper import PlatformScraper
+from src.analyzers.accessibility import AccessibilityAnalyzer
+from src.analyzers.usability import UsabilityAnalyzer
+from src.analyzers.gamification import GamificationAnalyzer
+from src.reporters.html_report import HTMLReporter, JSONReporter, MarkdownReporter
+from src.models.result import EvaluationReport, EvaluationResult
+
+
+def avaliar(
+    plataforma: str,
+    config: Optional[str] = None,
+    output: str = "relatorio.html",
+    formato: str = "html",
+    categorias: Optional[List[str]] = None,
+    severidade_minima: Optional[str] = None,
+) -> EvaluationReport:
+    """Executa avaliação heurística completa de uma plataforma.
+
+    Args:
+        plataforma: Caminho para os arquivos da plataforma.
+        config: Caminho para arquivo de configuração (heuristics.yaml).
+        output: Caminho do arquivo de saída.
+        formato: Formato do relatório (html, json, markdown).
+        categorias: Lista de categorias para avaliar (usabilidade, acessibilidade, gamificacao, educacional).
+        severidade_minima: Severidade mínima para incluir (baixa, media, alta, critico).
+
+    Returns:
+        EvaluationReport: Relatório completo de avaliação.
+    """
+    print(f"🔍 Iniciando avaliação da plataforma: {plataforma}")
+
+    # 1. Inicializar scraper
+    scraper = PlatformScraper(plataforma)
+    resumo = scraper.summary()
+    print(f"📁 Arquivos encontrados: {resumo['total']} (HTML: {resumo['html_files']}, JS: {resumo['js_files']}, CSS: {resumo['css_files']}, JSON: {resumo['json_files']})")
+
+    html_files = scraper.get_all_html_files()
+    if not html_files:
+        print("⚠️  Nenhum arquivo HTML encontrado na plataforma.")
+        html_files = []
+
+    # 2. Determinar categorias a avaliar
+    if categorias is None:
+        categorias = ["usabilidade", "acessibilidade", "gamificacao"]
+
+    # 3. Executar analisadores
+    resultados: List[EvaluationResult] = []
+
+    if "usabilidade" in categorias:
+        print("📐 Analisando heurísticas de usabilidade (Nielsen)...")
+        usability = UsabilityAnalyzer(scraper)
+        resultados.extend(usability.analyze_all(html_files))
+
+    if "acessibilidade" in categorias:
+        print("♿ Analisando heurísticas de acessibilidade (WCAG 2.1)...")
+        accessibility = AccessibilityAnalyzer(scraper)
+        resultados.extend(accessibility.analyze_all(html_files))
+
+    if "gamificacao" in categorias:
+        print("🎮 Analisando heurísticas de gamificação...")
+        gamification = GamificationAnalyzer(scraper)
+        resultados.extend(gamification.analyze_all(html_files))
+
+    # 4. Filtrar por severidade mínima se especificado
+    if severidade_minima:
+        ordem_severidade = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
+        min_level = ordem_severidade.get(severidade_minima.lower(), 0)
+        resultados = [
+            r for r in resultados
+            if ordem_severidade.get(r.severidade.lower(), 0) >= min_level
+        ]
+
+    # 5. Calcular estatísticas
+    total = len(resultados)
+    cumpridas = sum(1 for r in resultados if r.cumprida)
+    score_geral = (sum(r.score for r in resultados) / total * 100) if total > 0 else 0.0
+
+    # Agrupar por categoria
+    por_categoria: dict = {}
+    for r in resultados:
+        cat = r.categoria
+        if cat not in por_categoria:
+            por_categoria[cat] = {"total": 0, "cumpridas": 0, "score_medio": 0.0}
+        por_categoria[cat]["total"] += 1
+        if r.cumprida:
+            por_categoria[cat]["cumpridas"] += 1
+        por_categoria[cat]["score_medio"] += r.score
+
+    for cat in por_categoria:
+        n = por_categoria[cat]["total"]
+        por_categoria[cat]["score_medio"] = (por_categoria[cat]["score_medio"] / n * 100) if n > 0 else 0.0
+
+    # 6. Gerar recomendações
+    recomendacoes = []
+    for r in resultados:
+        if not r.cumprida:
+            recomendacoes.extend(r.recomendacoes)
+    recomendacoes = list(set(recomendacoes))
+
+    # 7. Criar relatório
+    report = EvaluationReport(
+        plataforma=plataforma,
+        data_avaliacao=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        total_heuristicas=total,
+        heuristicas_cumpridas=cumpridas,
+        score_geral=round(score_geral, 2),
+        resultados=resultados,
+        por_categoria=por_categoria,
+        recomendacoes=recomendacoes,
+    )
+
+    print(f"\n✅ Avaliação concluída!")
+    print(f"   Score geral: {score_geral:.1f}%")
+    print(f"   Heurísticas cumpridas: {cumpridas}/{total}")
+    print(f"   Classificação: {report.classificacao}")
+
+    # 8. Gerar relatório de saída
+    if formato == "html":
+        reporter = HTMLReporter()
+    elif formato == "json":
+        reporter = JSONReporter()
+    elif formato == "markdown":
+        reporter = MarkdownReporter()
+    else:
+        raise ValueError(f"Formato não suportado: {formato}")
+
+    reporter.generate(report, output)
+    print(f"📄 Relatório salvo em: {output}")
+
+    return report
+
+
+def main():
+    """Ponto de entrada da CLI."""
+    parser = argparse.ArgumentParser(
+        description="Ferramenta de Avaliação Heurística de Gamificação - TCC UNINTER"
+    )
+    subparsers = parser.add_subparsers(dest="comando", help="Comandos disponíveis")
+
+    # Comando: avaliar
+    avaliar_parser = subparsers.add_parser("avaliar", help="Avaliar uma plataforma gamificada")
+    avaliar_parser.add_argument("--plataforma", required=True, help="Caminho para os arquivos da plataforma")
+    avaliar_parser.add_argument("--config", help="Caminho para arquivo de configuração (heuristics.yaml)")
+    avaliar_parser.add_argument("--output", default="relatorio.html", help="Caminho do arquivo de saída")
+    avaliar_parser.add_argument("--formato", choices=["html", "json", "markdown"], default="html", help="Formato do relatório")
+    avaliar_parser.add_argument("--categorias", nargs="+", choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"], default=["usabilidade", "acessibilidade", "gamificacao"], help="Categorias para avaliar")
+    avaliar_parser.add_argument("--severidade-minima", choices=["baixa", "media", "alta", "critico"], help="Severidade mínima para incluir")
+
+    # Comando: recomendar
+    recomendar_parser = subparsers.add_parser("recomendar", help="Gerar recomendações a partir de um relatório existente")
+    recomendar_parser.add_argument("--resultado", required=True, help="Caminho para o arquivo de resultado JSON")
+    recomendar_parser.add_argument("--output", default="recomendacoes.md", help="Caminho do arquivo de saída")
+
+    args = parser.parse_args()
+
+    if args.comando == "avaliar":
+        avaliar(
+            plataforma=args.plataforma,
+            config=args.config,
+            output=args.output,
+            formato=args.formato,
+            categorias=args.categorias,
+            severidade_minima=args.severidade_minima,
+        )
+    elif args.comando == "recomendar":
+        print(f"📋 Gerando recomendações a partir de: {args.resultado}")
+        # Implementação simples: ler JSON e extrair recomendações
+        import json
+        with open(args.resultado, "r", encoding="utf-8") as f:
+            dados = json.load(f)
+        recomendacoes = dados.get("recomendacoes", [])
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write("# Recomendações de Melhoria\n\n")
+            for rec in recomendacoes:
+                f.write(f"- {rec}\n")
+        print(f"✅ Recomendações salvas em: {args.output}")
+    else:
+        parser.print_help()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
