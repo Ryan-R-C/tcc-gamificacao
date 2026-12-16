@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 @dataclass
 class UserActivity:
     """A user's activity on a specific date."""
+
     user_id: str
     date: str  # YYYY-MM-DD
 
@@ -15,6 +16,7 @@ class UserActivity:
 @dataclass
 class RetentionResult:
     """Computed retention metrics."""
+
     cohort_size: int
     day1_retention_rate: float
     day7_retention_rate: float
@@ -69,12 +71,12 @@ class RetentionMetrics:
         if cohort_size == 0:
             return RetentionResult(0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 
-        cohort_date_obj = datetime.strptime(cohort_date, '%Y-%m-%d')
+        cohort_date_obj = datetime.strptime(cohort_date, "%Y-%m-%d")
 
         # Day 1, 7, 30 retention
-        day1_date = (cohort_date_obj + timedelta(days=1)).strftime('%Y-%m-%d')
-        day7_date = (cohort_date_obj + timedelta(days=7)).strftime('%Y-%m-%d')
-        day30_date = (cohort_date_obj + timedelta(days=30)).strftime('%Y-%m-%d')
+        day1_date = (cohort_date_obj + timedelta(days=1)).strftime("%Y-%m-%d")
+        day7_date = (cohort_date_obj + timedelta(days=7)).strftime("%Y-%m-%d")
+        day30_date = (cohort_date_obj + timedelta(days=30)).strftime("%Y-%m-%d")
 
         day1_retained = sum(1 for uid in cohort_users if day1_date in user_dates[uid])
         day7_retained = sum(1 for uid in cohort_users if day7_date in user_dates[uid])
@@ -89,11 +91,14 @@ class RetentionMetrics:
         for dates in user_dates.values():
             all_dates.update(dates)
         max_date_str = max(all_dates)
-        max_date = datetime.strptime(max_date_str, '%Y-%m-%d')
-        churn_cutoff = (max_date - timedelta(days=30)).strftime('%Y-%m-%d')
+        max_date = datetime.strptime(max_date_str, "%Y-%m-%d")
+        churn_cutoff = (max_date - timedelta(days=30)).strftime("%Y-%m-%d")
 
-        churned_users = sum(1 for dates in user_dates.values()
-                            if not any(d > churn_cutoff for d in dates))
+        churned_users = sum(
+            1
+            for dates in user_dates.values()
+            if not any(d > churn_cutoff for d in dates)
+        )
         churn_rate = churned_users / len(user_dates)
 
         # Average lifespan (days between first and last activity)
@@ -102,8 +107,8 @@ class RetentionMetrics:
             if len(dates) >= 2:
                 first = min(dates)
                 last = max(dates)
-                first_obj = datetime.strptime(first, '%Y-%m-%d')
-                last_obj = datetime.strptime(last, '%Y-%m-%d')
+                first_obj = datetime.strptime(first, "%Y-%m-%d")
+                last_obj = datetime.strptime(last, "%Y-%m-%d")
                 lifespans.append((last_obj - first_obj).days)
         avg_lifespan = sum(lifespans) / len(lifespans) if lifespans else 0.0
 
@@ -113,8 +118,8 @@ class RetentionMetrics:
             sorted_dates = sorted(dates)
             has_streak = False
             for i in range(len(sorted_dates) - 1):
-                d1 = datetime.strptime(sorted_dates[i], '%Y-%m-%d')
-                d2 = datetime.strptime(sorted_dates[i + 1], '%Y-%m-%d')
+                d1 = datetime.strptime(sorted_dates[i], "%Y-%m-%d")
+                d2 = datetime.strptime(sorted_dates[i + 1], "%Y-%m-%d")
                 if (d2 - d1).days == 1:
                     has_streak = True
                     break
@@ -123,7 +128,9 @@ class RetentionMetrics:
         streak_rate = streak_users / len(user_dates)
 
         # Composite retention score (0-1)
-        score = self._composite_score(day1_rate, day7_rate, day30_rate, churn_rate, streak_rate)
+        score = self._composite_score(
+            day1_rate, day7_rate, day30_rate, churn_rate, streak_rate
+        )
 
         return RetentionResult(
             cohort_size=cohort_size,
@@ -136,8 +143,9 @@ class RetentionMetrics:
             score=score,
         )
 
-    def _composite_score(self, day1: float, day7: float, day30: float,
-                         churn: float, streak: float) -> float:
+    def _composite_score(
+        self, day1: float, day7: float, day30: float, churn: float, streak: float
+    ) -> float:
         """Compute weighted composite retention score (0-1)."""
         # Invert churn (lower churn = higher score)
         churn_score = 1.0 - churn
@@ -150,11 +158,13 @@ class RetentionMetrics:
             "streak": 0.15,
         }
 
-        score = (day1 * weights["day1"] +
-                 day7 * weights["day7"] +
-                 day30 * weights["day30"] +
-                 churn_score * weights["churn"] +
-                 streak * weights["streak"])
+        score = (
+            day1 * weights["day1"]
+            + day7 * weights["day7"]
+            + day30 * weights["day30"]
+            + churn_score * weights["churn"]
+            + streak * weights["streak"]
+        )
 
         return round(score, 4)
 
@@ -170,23 +180,31 @@ class RetentionMetrics:
 
         results = []
         for cohort_date, cohort_users in sorted(cohorts.items()):
-            cohort_date_obj = datetime.strptime(cohort_date, '%Y-%m-%d')
+            cohort_date_obj = datetime.strptime(cohort_date, "%Y-%m-%d")
 
-            day1_date = (cohort_date_obj + timedelta(days=1)).strftime('%Y-%m-%d')
-            day7_date = (cohort_date_obj + timedelta(days=7)).strftime('%Y-%m-%d')
-            day30_date = (cohort_date_obj + timedelta(days=30)).strftime('%Y-%m-%d')
+            day1_date = (cohort_date_obj + timedelta(days=1)).strftime("%Y-%m-%d")
+            day7_date = (cohort_date_obj + timedelta(days=7)).strftime("%Y-%m-%d")
+            day30_date = (cohort_date_obj + timedelta(days=30)).strftime("%Y-%m-%d")
 
-            day1 = sum(1 for uid in cohort_users if day1_date in user_dates[uid]) / len(cohort_users)
-            day7 = sum(1 for uid in cohort_users if day7_date in user_dates[uid]) / len(cohort_users)
-            day30 = sum(1 for uid in cohort_users if day30_date in user_dates[uid]) / len(cohort_users)
+            day1 = sum(1 for uid in cohort_users if day1_date in user_dates[uid]) / len(
+                cohort_users
+            )
+            day7 = sum(1 for uid in cohort_users if day7_date in user_dates[uid]) / len(
+                cohort_users
+            )
+            day30 = sum(
+                1 for uid in cohort_users if day30_date in user_dates[uid]
+            ) / len(cohort_users)
 
-            results.append({
-                "cohort_date": cohort_date,
-                "cohort_size": len(cohort_users),
-                "day1_retention": round(day1, 4),
-                "day7_retention": round(day7, 4),
-                "day30_retention": round(day30, 4),
-            })
+            results.append(
+                {
+                    "cohort_date": cohort_date,
+                    "cohort_size": len(cohort_users),
+                    "day1_retention": round(day1, 4),
+                    "day7_retention": round(day7, 4),
+                    "day30_retention": round(day30, 4),
+                }
+            )
 
         return results
 

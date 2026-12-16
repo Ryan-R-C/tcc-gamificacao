@@ -5,40 +5,100 @@ heuristic evaluation of a platform against the gamification evidence found
 in the systematic literature review articles.
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from datetime import datetime
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
-
 # Keywords used to detect heuristic mentions in literature article text.
 # Each entry maps an EvaluationResult.heuristica_id to search keywords.
 HEURISTIC_LITERATURE_KEYWORDS: Dict[str, List[str]] = {
     "cd1_epic_meaning": ["epic meaning", "significado épico", "propósito", "calling"],
-    "cd2_development_accomplishment": ["accomplishment", "realização", "progress", "achievement", "conquista"],
-    "cd3_empowerment_creativity": ["empowerment", "criatividade", "creativity", "autonomia criativa"],
+    "cd2_development_accomplishment": [
+        "accomplishment",
+        "realização",
+        "progress",
+        "achievement",
+        "conquista",
+    ],
+    "cd3_empowerment_creativity": [
+        "empowerment",
+        "criatividade",
+        "creativity",
+        "autonomia criativa",
+    ],
     "cd4_ownership_possession": ["ownership", "posse", "avatar", "customização"],
-    "cd5_social_influence": ["social influence", "influência social", "social presence", "interação social"],
-    "cd6_scarcity_impatience": ["scarcity", "escassez", "limited time", "tempo limitado"],
-    "cd7_unpredictability": ["unpredictability", "imprevisibilidade", "curiosity", "curiosidade", "surprise"],
-    "cd8_loss_avoidance": ["loss avoidance", "perda", "fear of losing", "aversion to loss"],
+    "cd5_social_influence": [
+        "social influence",
+        "influência social",
+        "social presence",
+        "interação social",
+    ],
+    "cd6_scarcity_impatience": [
+        "scarcity",
+        "escassez",
+        "limited time",
+        "tempo limitado",
+    ],
+    "cd7_unpredictability": [
+        "unpredictability",
+        "imprevisibilidade",
+        "curiosity",
+        "curiosidade",
+        "surprise",
+    ],
+    "cd8_loss_avoidance": [
+        "loss avoidance",
+        "perda",
+        "fear of losing",
+        "aversion to loss",
+    ],
     "g1_clear_goals": ["clear goal", "objetivo claro", "goals", "metas"],
-    "g2_immediate_feedback": ["immediate feedback", "feedback imediato", "real-time feedback"],
-    "g3_visible_progress": ["visible progress", "progresso visível", "progress bar", "barra de progresso"],
+    "g2_immediate_feedback": [
+        "immediate feedback",
+        "feedback imediato",
+        "real-time feedback",
+    ],
+    "g3_visible_progress": [
+        "visible progress",
+        "progresso visível",
+        "progress bar",
+        "barra de progresso",
+    ],
     "g4_challenge_balance": ["challenge", "desafio", "difficulty balance", "flow"],
-    "g5_personalization": ["personalization", "personalização", "adaptive learning", "aprendizagem adaptativa"],
+    "g5_personalization": [
+        "personalization",
+        "personalização",
+        "adaptive learning",
+        "aprendizagem adaptativa",
+    ],
     "g6_narrative_context": ["narrative", "narrativa", "storytelling", "story"],
     "g7_social_features": ["social feature", "colaboração", "collaboration", "peer"],
     "g8_reward_variety": ["reward", "recompensa", "points", "badges", "pontos"],
     "g9_autonomy_choice": ["autonomy", "autonomia", "choice", "escolha"],
-    "g10_immediate_reward": ["instant reward", "immediate reward", "instant gratification", "gratificação imediata"],
+    "g10_immediate_reward": [
+        "instant reward",
+        "immediate reward",
+        "instant gratification",
+        "gratificação imediata",
+    ],
     "g11_level_progression": ["level", "nível", "leveling", "level up"],
     "g12_achievement_badge": ["badge", "achievement", "conquista", "medalha"],
-    "g13_competitive_leaderboard": ["leaderboard", "ranking", "competition", "competição"],
+    "g13_competitive_leaderboard": [
+        "leaderboard",
+        "ranking",
+        "competition",
+        "competição",
+    ],
     "g14_mastery_path": ["mastery", "maestria", "skill tree", "learning path"],
-    "g15_streak_maintenance": ["streak", "sequência", "daily engagement", "habit formation"],
+    "g15_streak_maintenance": [
+        "streak",
+        "sequência",
+        "daily engagement",
+        "habit formation",
+    ],
 }
 
 # Alignment status labels (user-facing, pt-BR)
@@ -53,7 +113,9 @@ PRIORITY_LOW = "Baixa"
 
 HEADER_FILL = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
-HIGH_PRIORITY_FILL = PatternFill(start_color="FFC7CE", end_color="FFC7CE", fill_type="solid")
+HIGH_PRIORITY_FILL = PatternFill(
+    start_color="FFC7CE", end_color="FFC7CE", fill_type="solid"
+)
 MET_FILL = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
 
 
@@ -135,16 +197,18 @@ class ComparisonReporter:
                 if title:
                     titles.append(title)
 
-            rows.append({
-                "heuristica_id": heuristic_id,
-                "heuristica_nome": result.get("heuristica_nome", ""),
-                "categoria": result.get("categoria", ""),
-                "cumprida": met,
-                "artigos_suporte": len(supporting),
-                "titulos_artigos": titles,
-                "status_alinhamento": status,
-                "prioridade": priority,
-            })
+            rows.append(
+                {
+                    "heuristica_id": heuristic_id,
+                    "heuristica_nome": result.get("heuristica_nome", ""),
+                    "categoria": result.get("categoria", ""),
+                    "cumprida": met,
+                    "artigos_suporte": len(supporting),
+                    "titulos_artigos": titles,
+                    "status_alinhamento": status,
+                    "prioridade": priority,
+                }
+            )
 
         return rows
 
@@ -153,10 +217,10 @@ class ComparisonReporter:
         total = len(rows)
         met = sum(1 for r in rows if r["cumprida"])
         supported = sum(1 for r in rows if r["artigos_suporte"] > 0)
-        high_priority = sum(1 for r in rows
-                            if r["prioridade"] == PRIORITY_HIGH)
-        aligned = sum(1 for r in rows
-                      if r["status_alinhamento"] == STATUS_SUPPORTED_MET)
+        high_priority = sum(1 for r in rows if r["prioridade"] == PRIORITY_HIGH)
+        aligned = sum(
+            1 for r in rows if r["status_alinhamento"] == STATUS_SUPPORTED_MET
+        )
 
         return {
             "plataforma": self.report_data.get("plataforma", ""),
@@ -172,7 +236,9 @@ class ComparisonReporter:
             "gerado_em": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         }
 
-    def build_prioritized_recommendations(self, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def build_prioritized_recommendations(
+        self, rows: List[Dict[str, Any]]
+    ) -> List[Dict[str, Any]]:
         """Recommendations ordered by priority: literature-backed gaps first."""
         recommendations = []
         priority_order = {PRIORITY_HIGH: 0, PRIORITY_MEDIUM: 1, PRIORITY_LOW: 2}
@@ -181,23 +247,29 @@ class ComparisonReporter:
         gaps.sort(key=lambda r: priority_order.get(r["prioridade"], 3))
 
         for row in gaps:
-            recommendations.append({
-                "prioridade": row["prioridade"],
-                "heuristica": f"{row['heuristica_id']} - {row['heuristica_nome']}",
-                "suporte_literatura": row["artigos_suporte"],
-                "acao": self._recommendation_for(row),
-            })
+            recommendations.append(
+                {
+                    "prioridade": row["prioridade"],
+                    "heuristica": f"{row['heuristica_id']} - {row['heuristica_nome']}",
+                    "suporte_literatura": row["artigos_suporte"],
+                    "acao": self._recommendation_for(row),
+                }
+            )
 
         return recommendations
 
     def _recommendation_for(self, row: Dict[str, Any]) -> str:
         """Recommendation text for one gap row."""
         if row["prioridade"] == PRIORITY_HIGH:
-            return ("Implementar esta heurística: a literatura indica impacto "
-                    "positivo e a plataforma ainda não a atende.")
+            return (
+                "Implementar esta heurística: a literatura indica impacto "
+                "positivo e a plataforma ainda não a atende."
+            )
         if row["prioridade"] == PRIORITY_MEDIUM:
-            return ("Avaliar a implementação desta heurística conforme o "
-                    "contexto da plataforma.")
+            return (
+                "Avaliar a implementação desta heurística conforme o "
+                "contexto da plataforma."
+            )
         return "Manter e monitorar esta heurística já atendida."
 
     def generate(self, output_path: str) -> str:
@@ -218,7 +290,9 @@ class ComparisonReporter:
         self._write_summary_sheet(wb.active, summary)
         self._write_comparison_sheet(wb.create_sheet("Comparativo Heuristicas"), rows)
         self._write_articles_sheet(wb.create_sheet("Artigos"))
-        self._write_recommendations_sheet(wb.create_sheet("Recomendacoes"), recommendations)
+        self._write_recommendations_sheet(
+            wb.create_sheet("Recomendacoes"), recommendations
+        )
 
         wb.save(output_path)
         return output_path
@@ -232,12 +306,18 @@ class ComparisonReporter:
 
     def _autosize(self, ws, max_width: int = 60) -> None:
         for column_cells in ws.columns:
-            length = max((len(str(cell.value or "")) for cell in column_cells), default=0)
-            ws.column_dimensions[get_column_letter(column_cells[0].column)].width = min(length + 2, max_width)
+            length = max(
+                (len(str(cell.value or "")) for cell in column_cells), default=0
+            )
+            ws.column_dimensions[get_column_letter(column_cells[0].column)].width = min(
+                length + 2, max_width
+            )
 
     def _write_summary_sheet(self, ws, summary: Dict[str, Any]) -> None:
         ws.title = "Resumo"
-        ws.cell(row=1, column=1, value="Comparativo: Literatura x Avaliacao Automatizada")
+        ws.cell(
+            row=1, column=1, value="Comparativo: Literatura x Avaliacao Automatizada"
+        )
         ws.cell(row=1, column=1).font = Font(bold=True, size=14)
 
         labels = [
@@ -247,8 +327,14 @@ class ComparisonReporter:
             ("Classificacao", summary["classificacao"]),
             ("Total de heuristicas", summary["total_heuristicas"]),
             ("Heuristicas cumpridas", summary["heuristicas_cumpridas"]),
-            ("Heuristicas com suporte na literatura", summary["heuristicas_com_suporte_literatura"]),
-            ("Alinhadas (suporte + cumpridas)", summary["alinhadas_suporte_e_cumpridas"]),
+            (
+                "Heuristicas com suporte na literatura",
+                summary["heuristicas_com_suporte_literatura"],
+            ),
+            (
+                "Alinhadas (suporte + cumpridas)",
+                summary["alinhadas_suporte_e_cumpridas"],
+            ),
             ("Lacunas prioritarias", summary["lacunas_prioritarias"]),
             ("Total de artigos analisados", summary["total_artigos"]),
             ("Gerado em", summary["gerado_em"]),
@@ -261,8 +347,16 @@ class ComparisonReporter:
         ws.column_dimensions["B"].width = 50
 
     def _write_comparison_sheet(self, ws, rows: List[Dict[str, Any]]) -> None:
-        headers = ["ID", "Heuristica", "Categoria", "Cumprida",
-                   "Artigos de suporte", "Artigos", "Status de alinhamento", "Prioridade"]
+        headers = [
+            "ID",
+            "Heuristica",
+            "Categoria",
+            "Cumprida",
+            "Artigos de suporte",
+            "Artigos",
+            "Status de alinhamento",
+            "Prioridade",
+        ]
         self._write_header_row(ws, headers)
 
         for row_idx, row in enumerate(rows, start=2):
@@ -285,9 +379,19 @@ class ComparisonReporter:
         ws.freeze_panes = "A2"
 
     def _write_articles_sheet(self, ws) -> None:
-        headers = ["Titulo", "Ano", "Journal", "Design", "Participantes",
-                   "Desfechos", "Conclusao", "PRISMA: identificacao",
-                   "PRISMA: triagem", "PRISMA: elegibilidade", "PRISMA: incluidos"]
+        headers = [
+            "Titulo",
+            "Ano",
+            "Journal",
+            "Design",
+            "Participantes",
+            "Desfechos",
+            "Conclusao",
+            "PRISMA: identificacao",
+            "PRISMA: triagem",
+            "PRISMA: elegibilidade",
+            "PRISMA: incluidos",
+        ]
         self._write_header_row(ws, headers)
 
         for row_idx, article in enumerate(self.articles, start=2):
@@ -299,8 +403,14 @@ class ComparisonReporter:
             ws.cell(row=row_idx, column=2, value=metadata.get("ano", ""))
             ws.cell(row=row_idx, column=3, value=metadata.get("journal", ""))
             ws.cell(row=row_idx, column=4, value=metadata.get("design", ""))
-            ws.cell(row=row_idx, column=5, value=participants.get("total_participants", 0))
-            ws.cell(row=row_idx, column=6, value="; ".join(metadata.get("outcomes", []) or []))
+            ws.cell(
+                row=row_idx, column=5, value=participants.get("total_participants", 0)
+            )
+            ws.cell(
+                row=row_idx,
+                column=6,
+                value="; ".join(metadata.get("outcomes", []) or []),
+            )
             ws.cell(row=row_idx, column=7, value=metadata.get("conclusao", ""))
             ws.cell(row=row_idx, column=8, value=flow.get("identification", 0))
             ws.cell(row=row_idx, column=9, value=flow.get("screening", 0))
@@ -310,7 +420,9 @@ class ComparisonReporter:
         self._autosize(ws)
         ws.freeze_panes = "A2"
 
-    def _write_recommendations_sheet(self, ws, recommendations: List[Dict[str, Any]]) -> None:
+    def _write_recommendations_sheet(
+        self, ws, recommendations: List[Dict[str, Any]]
+    ) -> None:
         headers = ["Prioridade", "Heuristica", "Artigos de suporte", "Acao recomendada"]
         self._write_header_row(ws, headers)
 
