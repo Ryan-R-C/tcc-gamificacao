@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Exemplo - Ensino de Computação</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav role="navigation">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="modulos.html">Módulos</a></li>
+                <li><a href="ranking.html">Ranking</a></li>
+                <li><a href="perfil.html">Perfil</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Bem-vindo à Plataforma de Programação</h1>
+        <p>Aprenda programação com gamificação e desafios interativos.</p>
+
+        <div class="progress-bar" data-progress="65%">
+            <span class="progress-text">Progresso: 65%</span>
+        </div>
+
+        <div class="level-badge">Nível 4 - Desenvolvedor Iniciante</div>
+
+        <div class="badge-conquista">
+            <img src="badge_primeiros_passos.png" alt="Badge: Primeiros Passos">
+            <span>Primeiros Passos</span>
+        </div>
+
+        <div class="feedback-toast toast-success">
+            Parabéns! Você completou o módulo de variáveis!
+        </div>
+
+        <section>
+            <h2>Módulos Disponíveis</h2>
+            <ul class="modulos-lista">
+                <li>
+                    <h3>Introdução a Python</h3>
+                    <p>Aprenda os fundamentos da linguagem Python.</p>
+                    <button onclick="iniciarModulo('python-intro')">Iniciar Módulo</button>
+                </li>
+                <li>
+                    <h3>Estruturas de Controle</h3>
+                    <p>If, else, loops e condicionais.</p>
+                    <button onclick="iniciarModulo('controle')">Iniciar Módulo</button>
+                </li>
+                <li>
+                    <h3>Funções e Módulos</h3>
+                    <p>Crie funções reutilizáveis e organize seu código.</p>
+                    <button onclick="iniciarModulo('funcoes')">Iniciar Módulo</button>
+                </li>
+            </ul>
+        </section>
+
+        <form id="form-feedback">
+            <label for="nome">Nome:</label>
+            <input type="text" id="nome" name="nome" placeholder="Seu nome" required>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            <button type="submit">Enviar Feedback</button>
+        </form>
+
+        <aside>
+            <h3>Ranking</h3>
+            <ol class="leaderboard">
+                <li>Ana Silva - 1250 pts</li>
+                <li>João Santos - 1100 pts</li>
+                <li>Maria Oliveira - 980 pts</li>
+            </ol>
+        </aside>
+    </main>
+
+    <footer role="contentinfo">
+        <p>&copy; 2026 Plataforma de Ensino de Computação - TCC UNINTER</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

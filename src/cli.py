@@ -10,6 +10,7 @@ from src.utils.scraper import PlatformScraper
 from src.analyzers.accessibility import AccessibilityAnalyzer
 from src.analyzers.usability import UsabilityAnalyzer
 from src.analyzers.gamification import GamificationAnalyzer
+from src.analyzers.content import ContentAnalyzer
 from src.reporters.html_report import HTMLReporter, JSONReporter, MarkdownReporter
 from src.models.result import EvaluationReport, EvaluationResult
 
@@ -21,6 +22,7 @@ def avaliar(
     formato: str = "html",
     categorias: Optional[List[str]] = None,
     severidade_minima: Optional[str] = None,
+    gerar_recomendacoes_texto: bool = False,
 ) -> EvaluationReport:
     """Executa avaliação heurística completa de uma plataforma.
 
@@ -31,6 +33,7 @@ def avaliar(
         formato: Formato do relatório (html, json, markdown).
         categorias: Lista de categorias para avaliar (usabilidade, acessibilidade, gamificacao, educacional).
         severidade_minima: Severidade mínima para incluir (baixa, media, alta, critico).
+        gerar_recomendacoes_texto: Se True, gera também arquivo de recomendações em texto.
 
     Returns:
         EvaluationReport: Relatório completo de avaliação.
@@ -49,7 +52,7 @@ def avaliar(
 
     # 2. Determinar categorias a avaliar
     if categorias is None:
-        categorias = ["usabilidade", "acessibilidade", "gamificacao"]
+        categorias = ["usabilidade", "acessibilidade", "gamificacao", "educacional"]
 
     # 3. Executar analisadores
     resultados: List[EvaluationResult] = []
@@ -68,6 +71,11 @@ def avaliar(
         print("🎮 Analisando heurísticas de gamificação...")
         gamification = GamificationAnalyzer(scraper)
         resultados.extend(gamification.analyze_all(html_files))
+
+    if "educacional" in categorias:
+        print("📚 Analisando heurísticas educacionais (UDL)...")
+        content = ContentAnalyzer(scraper)
+        resultados.extend(content.analyze_all(html_files))
 
     # 4. Filtrar por severidade mínima se especificado
     if severidade_minima:
@@ -135,6 +143,15 @@ def avaliar(
     reporter.generate(report, output)
     print(f"📄 Relatório salvo em: {output}")
 
+    if gerar_recomendacoes_texto:
+        from src.reporters.recommendations import RecommendationEngine
+        engine = RecommendationEngine(report)
+        texto_recs = engine.gerar_texto()
+        recs_output = output.rsplit(".", 1)[0] + "_recomendacoes.md"
+        with open(recs_output, "w", encoding="utf-8") as f:
+            f.write(texto_recs)
+        print(f"📋 Recomendações salvas em: {recs_output}")
+
     return report
 
 
@@ -153,6 +170,7 @@ def main():
     avaliar_parser.add_argument("--formato", choices=["html", "json", "markdown"], default="html", help="Formato do relatório")
     avaliar_parser.add_argument("--categorias", nargs="+", choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"], default=["usabilidade", "acessibilidade", "gamificacao"], help="Categorias para avaliar")
     avaliar_parser.add_argument("--severidade-minima", choices=["baixa", "media", "alta", "critico"], help="Severidade mínima para incluir")
+    avaliar_parser.add_argument("--gerar-recomendacoes-texto", action="store_true", help="Gerar arquivo de recomendações em texto")
 
     # Comando: recomendar
     recomendar_parser = subparsers.add_parser("recomendar", help="Gerar recomendações a partir de um relatório existente")
@@ -169,6 +187,7 @@ def main():
             formato=args.formato,
             categorias=args.categorias,
             severidade_minima=args.severidade_minima,
+            gerar_recomendacoes_texto=args.gerar_recomendacoes_texto,
         )
     elif args.comando == "recomendar":
         print(f"📋 Gerando recomendações a partir de: {args.resultado}")

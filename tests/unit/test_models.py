@@ -16,6 +16,7 @@ from src.utils.validators import (
     clean_text,
     has_immediate_feedback_indicators,
 )
+from src.utils.scraper import PlatformScraper
 
 
 class TestHeuristicModel(unittest.TestCase):
@@ -106,7 +107,7 @@ class TestEvaluationReport(unittest.TestCase):
             resultados=[r1, r2],
         )
         self.assertEqual(report.percentual_cumprimento, 50.0)
-        self.assertEqual(report.classificacao, "Regular")
+        self.assertEqual(report.classificacao, "Precisa de melhorias")
 
     def test_classificacao_excelente(self):
         r = EvaluationResult("h1", "H1", "usabilidade", True, 1.0, severidade="alta")
@@ -135,11 +136,11 @@ class TestValidators(unittest.TestCase):
         self.assertFalse(validate_css_selector("div; alert(1)"))
 
     def test_validate_severity(self):
-        self.assertTrue(validate_severidade("baixa"))
-        self.assertTrue(validate_severidade("media"))
-        self.assertTrue(validate_severidade("alta"))
-        self.assertTrue(validate_severidade("critico"))
-        self.assertFalse(validate_severidade("invalida"))
+        self.assertTrue(validate_severity("baixa"))
+        self.assertTrue(validate_severity("media"))
+        self.assertTrue(validate_severity("alta"))
+        self.assertTrue(validate_severity("critico"))
+        self.assertFalse(validate_severity("invalida"))
 
     def test_validate_category(self):
         self.assertTrue(validate_category("usabilidade"))
