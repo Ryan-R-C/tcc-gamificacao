@@ -1,4 +1,4 @@
-"""Interface de linha de comando para a ferramenta de avaliação heurística."""
+"""Command-line interface for the heuristic gamification evaluation tool."""
 
 import argparse
 import sys
@@ -14,6 +14,29 @@ from src.analyzers.content import ContentAnalyzer
 from src.reporters.html_report import HTMLReporter, JSONReporter, MarkdownReporter
 from src.models.result import EvaluationReport, EvaluationResult
 
+SEVERITY_ORDER = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
+
+# Maps a category name to (analyzer class, status message).
+# Insertion order defines the analyzer execution order.
+CATEGORY_ANALYZERS: dict = {
+    "usabilidade": (
+        UsabilityAnalyzer,
+        "📐 Analyzing usability heuristics (Nielsen)...",
+    ),
+    "acessibilidade": (
+        AccessibilityAnalyzer,
+        "♿ Analyzing accessibility heuristics (WCAG 2.1)...",
+    ),
+    "gamificacao": (
+        GamificationAnalyzer,
+        "🎮 Analyzing gamification heuristics...",
+    ),
+    "educacional": (
+        ContentAnalyzer,
+        "📚 Analyzing educational heuristics (UDL)...",
+    ),
+}
+
 
 def avaliar(
     plataforma: str,
@@ -24,26 +47,33 @@ def avaliar(
     severidade_minima: Optional[str] = None,
     gerar_recomendacoes_texto: bool = False,
 ) -> EvaluationReport:
-    """Executa avaliação heurística completa de uma plataforma.
+    """Run a full heuristic evaluation of a gamified platform.
 
     Args:
-        plataforma: Caminho para os arquivos da plataforma.
-        config: Caminho para arquivo de configuração (heuristics.yaml).
-        output: Caminho do arquivo de saída.
-        formato: Formato do relatório (html, json, markdown).
-        categorias: Lista de categorias para avaliar (usabilidade, acessibilidade, gamificacao, educacional).
-        severidade_minima: Severidade mínima para incluir (baixa, media, alta, critico).
-        gerar_recomendacoes_texto: Se True, gera também arquivo de recomendações em texto.
+        plataforma: Path to the platform files.
+        config: Path to configuration file (heuristics.yaml).
+        output: Output file path.
+        formato: Report format (html, json, markdown).
+        categorias: Categories to evaluate (usabilidade, acessibilidade,
+            gamificacao, educacional).
+        severidade_minima: Minimum severity to include (baixa, media, alta,
+            critico).
+        gerar_recomendacoes_texto: If True, also generate a text file of
+            recommendations.
 
     Returns:
-        EvaluationReport: Relatório completo de avaliação.
+        EvaluationReport: Complete evaluation report.
     """
     print(f"🔍 Iniciando avaliação da plataforma: {plataforma}")
 
     # 1. Inicializar scraper
     scraper = PlatformScraper(plataforma)
     resumo = scraper.summary()
-    print(f"📁 Arquivos encontrados: {resumo['total']} (HTML: {resumo['html_files']}, JS: {resumo['js_files']}, CSS: {resumo['css_files']}, JSON: {resumo['json_files']})")
+    print(
+        f"📁 Arquivos encontrados: {resumo['total']} "
+        f"(HTML: {resumo['html_files']}, JS: {resumo['js_files']}, "
+        f"CSS: {resumo['css_files']}, JSON: {resumo['json_files']})"
+    )
 
     html_files = scraper.get_all_html_files()
     if not html_files:
@@ -56,34 +86,21 @@ def avaliar(
 
     # 3. Executar analisadores
     resultados: List[EvaluationResult] = []
-
-    if "usabilidade" in categorias:
-        print("📐 Analisando heurísticas de usabilidade (Nielsen)...")
-        usability = UsabilityAnalyzer(scraper)
-        resultados.extend(usability.analyze_all(html_files))
-
-    if "acessibilidade" in categorias:
-        print("♿ Analisando heurísticas de acessibilidade (WCAG 2.1)...")
-        accessibility = AccessibilityAnalyzer(scraper)
-        resultados.extend(accessibility.analyze_all(html_files))
-
-    if "gamificacao" in categorias:
-        print("🎮 Analisando heurísticas de gamificação...")
-        gamification = GamificationAnalyzer(scraper)
-        resultados.extend(gamification.analyze_all(html_files))
-
-    if "educacional" in categorias:
-        print("📚 Analisando heurísticas educacionais (UDL)...")
-        content = ContentAnalyzer(scraper)
-        resultados.extend(content.analyze_all(html_files))
+    for cat in categorias:
+        if cat not in CATEGORY_ANALYZERS:
+            continue
+        analyzer_cls, msg = CATEGORY_ANALYZERS[cat]
+        print(msg)
+        analyzer = analyzer_cls(scraper)
+        resultados.extend(analyzer.analyze_all(html_files))
 
     # 4. Filtrar por severidade mínima se especificado
     if severidade_minima:
-        ordem_severidade = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
-        min_level = ordem_severidade.get(severidade_minima.lower(), 0)
+        min_level = SEVERITY_ORDER.get(severidade_minima.lower(), 0)
         resultados = [
-            r for r in resultados
-            if ordem_severidade.get(r.severidade.lower(), 0) >= min_level
+            r
+            for r in resultados
+            if SEVERITY_ORDER.get(r.severidade.lower(), 0) >= min_level
         ]
 
     # 5. Calcular estatísticas
@@ -104,7 +121,9 @@ def avaliar(
 
     for cat in por_categoria:
         n = por_categoria[cat]["total"]
-        por_categoria[cat]["score_medio"] = (por_categoria[cat]["score_medio"] / n * 100) if n > 0 else 0.0
+        por_categoria[cat]["score_medio"] = (
+            (por_categoria[cat]["score_medio"] / n * 100) if n > 0 else 0.0
+        )
 
     # 6. Gerar recomendações
     recomendacoes = []
@@ -145,6 +164,7 @@ def avaliar(
 
     if gerar_recomendacoes_texto:
         from src.reporters.recommendations import RecommendationEngine
+
         engine = RecommendationEngine(report)
         texto_recs = engine.gerar_texto()
         recs_output = output.rsplit(".", 1)[0] + "_recomendacoes.md"
@@ -156,35 +176,81 @@ def avaliar(
 
 
 def main():
-    """Ponto de entrada da CLI."""
+    """CLI entry point."""
     parser = argparse.ArgumentParser(
-        description="Ferramenta de Avaliação Heurística de Gamificação - TCC UNINTER"
+        description="Heuristic Evaluation Tool for Gamified Platforms - TCC UNINTER"
     )
-    subparsers = parser.add_subparsers(dest="comando", help="Comandos disponíveis")
+    subparsers = parser.add_subparsers(dest="comando", help="Available commands")
 
     # Comando: avaliar
-    avaliar_parser = subparsers.add_parser("avaliar", help="Avaliar uma plataforma gamificada")
-    avaliar_parser.add_argument("--plataforma", required=True, help="Caminho para os arquivos da plataforma")
-    avaliar_parser.add_argument("--config", help="Caminho para arquivo de configuração (heuristics.yaml)")
-    avaliar_parser.add_argument("--output", default="relatorio.html", help="Caminho do arquivo de saída")
-    avaliar_parser.add_argument("--formato", choices=["html", "json", "markdown"], default="html", help="Formato do relatório")
-    avaliar_parser.add_argument("--categorias", nargs="+", choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"], default=["usabilidade", "acessibilidade", "gamificacao"], help="Categorias para avaliar")
-    avaliar_parser.add_argument("--severidade-minima", choices=["baixa", "media", "alta", "critico"], help="Severidade mínima para incluir")
-    avaliar_parser.add_argument("--gerar-recomendacoes-texto", action="store_true", help="Gerar arquivo de recomendações em texto")
+    avaliar_parser = subparsers.add_parser(
+        "avaliar", help="Avaliar uma plataforma gamificada"
+    )
+    avaliar_parser.add_argument(
+        "--plataforma", required=True, help="Caminho para os arquivos da plataforma"
+    )
+    avaliar_parser.add_argument(
+        "--config", help="Caminho para arquivo de configuração (heuristics.yaml)"
+    )
+    avaliar_parser.add_argument(
+        "--output", default="relatorio.html", help="Caminho do arquivo de saída"
+    )
+    avaliar_parser.add_argument(
+        "--formato",
+        choices=["html", "json", "markdown"],
+        default="html",
+        help="Formato do relatório",
+    )
+    avaliar_parser.add_argument(
+        "--categorias",
+        nargs="+",
+        choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
+        default=["usabilidade", "acessibilidade", "gamificacao"],
+        help="Categorias para avaliar",
+    )
+    avaliar_parser.add_argument(
+        "--severidade-minima",
+        choices=["baixa", "media", "alta", "critico"],
+        help="Severidade mínima para incluir",
+    )
+    avaliar_parser.add_argument(
+        "--gerar-recomendacoes-texto",
+        action="store_true",
+        help="Gerar arquivo de recomendações em texto",
+    )
 
     # Comando: recomendar
-    recomendar_parser = subparsers.add_parser("recomendar", help="Gerar recomendações a partir de um relatório existente")
-    recomendar_parser.add_argument("--resultado", required=True, help="Caminho para o arquivo de resultado JSON")
-    recomendar_parser.add_argument("--output", default="recomendacoes.md", help="Caminho do arquivo de saída")
+    recomendar_parser = subparsers.add_parser(
+        "recomendar", help="Gerar recomendações a partir de um relatório existente"
+    )
+    recomendar_parser.add_argument(
+        "--resultado", required=True, help="Caminho para o arquivo de resultado JSON"
+    )
+    recomendar_parser.add_argument(
+        "--output", default="recomendacoes.md", help="Caminho do arquivo de saída"
+    )
 
     # Command: comparar
     comparar_parser = subparsers.add_parser(
         "comparar",
         help="Gerar planilha comparativa: literatura x avaliação automatizada",
     )
-    comparar_parser.add_argument("--relatorio", required=True, help="Caminho para o relatório JSON gerado por 'avaliar'")
-    comparar_parser.add_argument("--artigos", required=True, nargs="+", help="Arquivos ou diretórios HTML dos artigos da revisão")
-    comparar_parser.add_argument("--output", default="comparativo.xlsx", help="Caminho da planilha .xlsx de saída")
+    comparar_parser.add_argument(
+        "--relatorio",
+        required=True,
+        help="Caminho para o relatório JSON gerado por 'avaliar'",
+    )
+    comparar_parser.add_argument(
+        "--artigos",
+        required=True,
+        nargs="+",
+        help="Arquivos ou diretórios HTML dos artigos da revisão",
+    )
+    comparar_parser.add_argument(
+        "--output",
+        default="comparativo.xlsx",
+        help="Caminho da planilha .xlsx de saída",
+    )
 
     args = parser.parse_args()
 
@@ -202,6 +268,7 @@ def main():
         print(f"📋 Gerando recomendações a partir de: {args.resultado}")
         # Implementação simples: ler JSON e extrair recomendações
         import json
+
         with open(args.resultado, "r", encoding="utf-8") as f:
             dados = json.load(f)
         recomendacoes = dados.get("recomendacoes", [])
@@ -221,7 +288,9 @@ def main():
         sys.exit(1)
 
 
-def comparar(relatorio_path: str, artigos: List[str], output: str = "comparativo.xlsx") -> str:
+def comparar(
+    relatorio_path: str, artigos: List[str], output: str = "comparativo.xlsx"
+) -> str:
     """Generate the literature x automated evaluation comparison spreadsheet.
 
     Args:
@@ -254,7 +323,9 @@ def comparar(relatorio_path: str, artigos: List[str], output: str = "comparativo
             print(f"⚠️  Aviso: '{item}' não encontrado, ignorando.")
 
     if not html_paths:
-        print("⚠️  Nenhum artigo HTML fornecido — o comparativo terá apenas dados da avaliação.")
+        print(
+            "⚠️  Nenhum artigo HTML fornecido — o comparativo terá apenas dados da avaliação."
+        )
 
     # Analyze articles with LiteratureAnalyzer
     analyzer = LiteratureAnalyzer()
@@ -278,8 +349,14 @@ def comparar(relatorio_path: str, artigos: List[str], output: str = "comparativo
     rows = reporter.build_comparison_rows()
     summary = reporter.build_summary(rows)
     print(f"✅ Planilha comparativa salva em: {output}")
-    print(f"   Heurísticas com suporte na literatura: {summary['heuristicas_com_suporte_literatura']}/{summary['total_heuristicas']}")
-    print(f"   Lacunas prioritárias (suportadas e não cumpridas): {summary['lacunas_prioritarias']}")
+    print(
+        f"   Heurísticas com suporte na literatura: "
+        f"{summary['heuristicas_com_suporte_literatura']}/{summary['total_heuristicas']}"
+    )
+    print(
+        f"   Lacunas prioritárias (suportadas e não cumpridas): "
+        f"{summary['lacunas_prioritarias']}"
+    )
 
     return output
 
