@@ -1,5 +1,7 @@
 """PRISMA systematic review article analyzer for extracting study data."""
 
+import re
+
 from typing import Dict, Any
 from bs4 import BeautifulSoup
 from datetime import datetime
@@ -36,8 +38,6 @@ class LiteratureAnalyzer:
                 break
 
         # Extract year
-        import re
-
         year_match = re.search(r"(19|20)\d{2}", text)
         if year_match:
             info["ano"] = int(year_match.group())
@@ -133,7 +133,6 @@ class LiteratureAnalyzer:
         }
 
         # Look for PRISMA flow numbers
-        import re
 
         # Pattern: "Identification n records", "Screening n records", etc.
         patterns = {
@@ -170,8 +169,6 @@ class LiteratureAnalyzer:
             "sex_distribution": "",
             "dropout_rate": None,
         }
-
-        import re
 
         # Extract total participants
         total_match = re.search(r"(\d+)\s+participants?", text)
