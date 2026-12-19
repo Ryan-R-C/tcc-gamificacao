@@ -46,10 +46,18 @@ class LiteratureAnalyzer:
                 info['titulo'] = element.get_text(strip=True)[:200]
                 break
 
-        # Extract year
-        year_match = re.search(r'(19|20)\d{2}', text)
-        if year_match:
-            info['ano'] = int(year_match.group())
+        # Extract year: citation meta tags first, since the first 19xx/20xx
+        # of the body text can be a count ("1999 records") or a grant number
+        for name in ('citation_publication_date', 'citation_date'):
+            meta = soup.find('meta', attrs={'name': name})
+            meta_year = re.search(r'\b(?:19|20)\d{2}\b', (meta.get('content') or '') if meta else '')
+            if meta_year:
+                info['ano'] = int(meta_year.group())
+                break
+        else:
+            year_match = re.search(r'\b(?:19|20)\d{2}\b', text)
+            if year_match:
+                info['ano'] = int(year_match.group())
 
         # Extract journal
         journal_selectors = ['.journal', '.publication', 'meta[name="citation_journal_title"]']
@@ -191,13 +199,18 @@ class LiteratureAnalyzer:
 
     def analyze_article(self, url_or_path: str) -> Dict[str, Any]:
         """Full analysis of a PRISMA article."""
-        # Try to read as file or fetch from URL
-        try:
-            with open(url_or_path, 'r', encoding='utf-8') as f:
-                html_content = f.read()
-        except (FileNotFoundError, IOError):
-            # Attempt web extraction using available tools
+        # Only http(s) addresses are fetched; anything else is a local file.
+        # A missing file used to fall through to requests.get and yield an
+        # article with every field empty, without any warning.
+        if re.match(r'https?://', url_or_path, re.IGNORECASE):
             html_content = self._fetch_web_content(url_or_path)
+        else:
+            try:
+                with open(url_or_path, 'r', encoding='utf-8') as f:
+                    html_content = f.read()
+            except FileNotFoundError as exc:
+                raise FileNotFoundError(
+                    f"Arquivo do artigo não encontrado: {url_or_path}") from exc
 
         return {
             'metadata': self.extract_study_info(html_content),
