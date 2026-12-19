@@ -69,6 +69,19 @@ class TestLiteratureAnalyzer(unittest.TestCase):
         self.assertEqual(flow["eligibility"], 450)
         self.assertEqual(flow["included"], 120)
 
+    def test_parse_prisma_flow_thousands_separator(self):
+        html = """
+        <p>1,234 records identified through database searching.</p>
+        <p>1.020 records screened.</p>
+        """
+        flow = self.analyzer.parse_prisma_flow(html)
+        self.assertEqual(flow["identification"], 1234)
+        self.assertEqual(flow["screening"], 1020)
+
+    def test_parse_prisma_flow_fallback_thousands_separator(self):
+        flow = self.analyzer.parse_prisma_flow("<p>Search returned 3,210 records.</p>")
+        self.assertEqual(flow["identification"], 3210)
+
     def test_parse_prisma_flow_empty_content(self):
         flow = self.analyzer.parse_prisma_flow("<html><body></body></html>")
         self.assertEqual(flow["identification"], 0)
@@ -93,6 +106,14 @@ class TestLiteratureAnalyzer(unittest.TestCase):
         data = self.analyzer.extract_participant_data(html)
         self.assertEqual(data["intervention_group"], 60)
         self.assertEqual(data["control_group"], 58)
+
+    def test_participant_counts_with_thousands_separator(self):
+        html = ("<p>1,200 participants were randomized: 610 in the intervention group "
+                "and 590 in the control group.</p>")
+        data = self.analyzer.extract_participant_data(html)
+        self.assertEqual(data["total_participants"], 1200)
+        self.assertEqual(data["intervention_group"], 610)
+        self.assertEqual(data["control_group"], 590)
 
     def test_mean_age_without_number_does_not_crash(self):
         html = "<p>The mean age. Participants were recruited online.</p>"

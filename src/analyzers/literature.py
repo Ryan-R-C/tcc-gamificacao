@@ -5,6 +5,15 @@ from bs4 import BeautifulSoup
 from datetime import datetime
 
 
+# A count, with or without thousands separators ("1,234", "1.234", "1234").
+COUNT = r'(\d{1,3}(?:[.,]\d{3})+|\d+)'
+
+
+def _to_int(count: str) -> int:
+    """Turn a COUNT match into an int, dropping thousands separators."""
+    return int(count.replace(',', '').replace('.', ''))
+
+
 class LiteratureAnalyzer:
     """Parser for extracting data from PRISMA flow diagram articles."""
 
@@ -121,22 +130,22 @@ class LiteratureAnalyzer:
         import re
         # Pattern: "Identification n records", "Screening n records", etc.
         patterns = {
-            'identification': r'(\d+)\s+records?\s+identified',
-            'screening': r'(\d+)\s+records?\s+screened',
-            'eligibility': r'(\d+)\s+(?:full-text\s+)?(?:records?|articles?)\s+assessed for eligibility',
-            'included': r'(\d+)\s+studies?\s+included',
+            'identification': COUNT + r'\s+records?\s+identified',
+            'screening': COUNT + r'\s+records?\s+screened',
+            'eligibility': COUNT + r'\s+(?:full-text\s+)?(?:records?|articles?)\s+assessed for eligibility',
+            'included': COUNT + r'\s+studies?\s+included',
         }
 
         for key, pattern in patterns.items():
-            match = re.search(pattern, text, re.IGNORECASE)
+            match = re.search(r'(?<![\d.,])' + pattern, text, re.IGNORECASE)
             if match:
-                flow[key] = int(match.group(1))
+                flow[key] = _to_int(match.group(1))
 
         # Also try to find numbers in common PRISMA flow format
         if flow['identification'] == 0:
-            numbers = re.findall(r'(\d+)\s+records?', text)
+            numbers = re.findall(r'(?<![\d.,])' + COUNT + r'\s+records?', text)
             if numbers:
-                flow['identification'] = int(numbers[0])
+                flow['identification'] = _to_int(numbers[0])
 
         return flow
 
@@ -157,20 +166,20 @@ class LiteratureAnalyzer:
 
         import re
         # Extract total participants
-        total_match = re.search(r'(\d+)\s+participants?', text)
+        total_match = re.search(r'(?<![\d.,])' + COUNT + r'\s+participants?', text)
         if total_match:
-            data['total_participants'] = int(total_match.group(1))
+            data['total_participants'] = _to_int(total_match.group(1))
 
         # Extract group sizes
-        group_match = re.search(r'(\d+)\s+(?:participants?\s+)?in\s+(?:the\s+)?(intervention|treatment)\s+group', text, re.IGNORECASE)
+        group_match = re.search(r'(?<![\d.,])' + COUNT + r'\s+(?:participants?\s+)?in\s+(?:the\s+)?(intervention|treatment)\s+group', text, re.IGNORECASE)
         if group_match:
-            data['intervention_group'] = int(group_match.group(1))
+            data['intervention_group'] = _to_int(group_match.group(1))
 
         # Local pattern, like the intervention group: a greedy ".*" here took
         # the first "N in" of the text, e.g. the intervention group size.
-        control_match = re.search(r'(\d+)\s+(?:participants?\s+)?in\s+(?:the\s+)?(?:control|comparison)\s+group', text, re.IGNORECASE)
+        control_match = re.search(r'(?<![\d.,])' + COUNT + r'\s+(?:participants?\s+)?in\s+(?:the\s+)?(?:control|comparison)\s+group', text, re.IGNORECASE)
         if control_match:
-            data['control_group'] = int(control_match.group(1))
+            data['control_group'] = _to_int(control_match.group(1))
 
         # Extract mean age: whole words "mean age" and a number close by.
         # "mean.*?age" matched "meaning ... page 3", and "[\d.]+" took a lone "."
