@@ -1,8 +1,10 @@
 """PRISMA systematic review article analyzer for extracting study data."""
 
-from typing import List, Dict, Optional, Any
-from bs4 import BeautifulSoup
+import re
 from datetime import datetime
+from typing import Any, Dict
+
+from bs4 import BeautifulSoup
 
 
 # A count, with or without thousands separators ("1,234", "1.234", "1234").
@@ -16,15 +18,6 @@ def _to_int(count: str) -> int:
 
 class LiteratureAnalyzer:
     """Parser for extracting data from PRISMA flow diagram articles."""
-
-    def __text_between(self, text: str, start: str, end: str) -> str:
-        """Extract text between two markers."""
-        try:
-            start_idx = text.index(start) + len(start)
-            end_idx = text.index(end, start_idx)
-            return text[start_idx:end_idx].strip()
-        except ValueError:
-            return ""
 
     def extract_study_info(self, html_content: str) -> Dict[str, Any]:
         """Extract study metadata from PRISMA article HTML."""
@@ -54,7 +47,6 @@ class LiteratureAnalyzer:
                 break
 
         # Extract year
-        import re
         year_match = re.search(r'(19|20)\d{2}', text)
         if year_match:
             info['ano'] = int(year_match.group())
@@ -127,7 +119,6 @@ class LiteratureAnalyzer:
         }
 
         # Look for PRISMA flow numbers
-        import re
         # Pattern: "Identification n records", "Screening n records", etc.
         patterns = {
             'identification': COUNT + r'\s+records?\s+identified',
@@ -164,7 +155,6 @@ class LiteratureAnalyzer:
             'dropout_rate': None,
         }
 
-        import re
         # Extract total participants
         total_match = re.search(r'(?<![\d.,])' + COUNT + r'\s+participants?', text)
         if total_match:
@@ -221,8 +211,11 @@ class LiteratureAnalyzer:
         """Fetch content from web URL. Returns empty string if unavailable."""
         try:
             import requests
+        except ImportError:
+            return ""
+        try:
             response = requests.get(url, timeout=10)
             response.raise_for_status()
             return response.text
-        except Exception:
+        except requests.RequestException:
             return ""
