@@ -41,8 +41,9 @@ env/
 # Data
 /data/raw/
 /data/processed/
-*.csv (se confidencial)
-!*.csv (manter templates)
+# CSV data may be confidential: ignore it, but keep the extraction templates
+/data/**/*.csv
+!/data/templates/*.csv
 
 # Logs
 *.log
@@ -70,3 +71,6 @@ dmypy.json
 *.tmp
 *.temp
 .scratch/
+
+# Claude Code personal settings
+.claude/settings.local.json
