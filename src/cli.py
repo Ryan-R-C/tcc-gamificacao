@@ -4,7 +4,7 @@ import argparse
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from src.utils.scraper import PlatformScraper
 from src.analyzers.accessibility import AccessibilityAnalyzer
@@ -17,23 +17,24 @@ from src.models.result import EvaluationReport, EvaluationResult
 SEVERITY_ORDER = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
 
 # Maps a category name to (analyzer class, status message).
-# Insertion order defines the analyzer execution order.
-CATEGORY_ANALYZERS: dict = {
+# avaliar() walks this dict, so its insertion order is the execution order,
+# whatever order (or repetition) the user gives in --categorias.
+CATEGORY_ANALYZERS: Dict[str, Tuple[type, str]] = {
     "usabilidade": (
         UsabilityAnalyzer,
-        "📐 Analyzing usability heuristics (Nielsen)...",
+        "📐 Analisando heurísticas de usabilidade (Nielsen)...",
     ),
     "acessibilidade": (
         AccessibilityAnalyzer,
-        "♿ Analyzing accessibility heuristics (WCAG 2.1)...",
+        "♿ Analisando heurísticas de acessibilidade (WCAG 2.1)...",
     ),
     "gamificacao": (
         GamificationAnalyzer,
-        "🎮 Analyzing gamification heuristics...",
+        "🎮 Analisando heurísticas de gamificação...",
     ),
     "educacional": (
         ContentAnalyzer,
-        "📚 Analyzing educational heuristics (UDL)...",
+        "📚 Analisando heurísticas educacionais (UDL)...",
     ),
 }
 
@@ -86,10 +87,9 @@ def avaliar(
 
     # 3. Executar analisadores
     resultados: List[EvaluationResult] = []
-    for cat in categorias:
-        if cat not in CATEGORY_ANALYZERS:
+    for cat, (analyzer_cls, msg) in CATEGORY_ANALYZERS.items():
+        if cat not in categorias:
             continue
-        analyzer_cls, msg = CATEGORY_ANALYZERS[cat]
         print(msg)
         analyzer = analyzer_cls(scraper)
         resultados.extend(analyzer.analyze_all(html_files))
@@ -178,9 +178,9 @@ def avaliar(
 def main():
     """CLI entry point."""
     parser = argparse.ArgumentParser(
-        description="Heuristic Evaluation Tool for Gamified Platforms - TCC UNINTER"
+        description="Ferramenta de Avaliação Heurística de Gamificação - TCC UNINTER"
     )
-    subparsers = parser.add_subparsers(dest="comando", help="Available commands")
+    subparsers = parser.add_subparsers(dest="comando", help="Comandos disponíveis")
 
     # Comando: avaliar
     avaliar_parser = subparsers.add_parser(
