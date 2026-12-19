@@ -29,11 +29,23 @@ class ContentAnalyzer:
 
         return [r for r in results if r is not None]
 
-    def _check_multiplos_engajamento(self, html_files: List) -> Optional[EvaluationResult]:
+    def _check_multiplos_engajamento(
+        self, html_files: List
+    ) -> Optional[EvaluationResult]:
         """E1: Verifica múltiplos meios de engajamento (escolhas, desafios variados)."""
         tem_engajamento_variado = False
-        palavras_chave = ["desafio", "escolha", "opção", "nível", "dificuldade",
-                          "challenge", "choice", "option", "level", "difficulty"]
+        palavras_chave = [
+            "desafio",
+            "escolha",
+            "opção",
+            "nível",
+            "dificuldade",
+            "challenge",
+            "choice",
+            "option",
+            "level",
+            "difficulty",
+        ]
 
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
@@ -49,12 +61,22 @@ class ContentAnalyzer:
             categoria="educacional",
             cumprida=tem_engajamento_variado,
             score=1.0 if tem_engajamento_variado else 0.0,
-            evidencias=[f"Palavras de engajamento encontradas"] if tem_engajamento_variado else ["Poucas opções de engajamento identificadas"],
-            recomendacoes=["Adicionar múltiplos caminhos de aprendizagem e desafios variados"] if not tem_engajamento_variado else [],
+            evidencias=(
+                [f"Palavras de engajamento encontradas"]
+                if tem_engajamento_variado
+                else ["Poucas opções de engajamento identificadas"]
+            ),
+            recomendacoes=(
+                ["Adicionar múltiplos caminhos de aprendizagem e desafios variados"]
+                if not tem_engajamento_variado
+                else []
+            ),
             severidade="media",
         )
 
-    def _check_multiplos_representacao(self, html_files: List) -> Optional[EvaluationResult]:
+    def _check_multiplos_representacao(
+        self, html_files: List
+    ) -> Optional[EvaluationResult]:
         """E2: Verifica múltiplos meios de representação (texto, áudio, visual)."""
         tem_representacao_variada = False
         # Verifica se há imagens (visual), áudio/vídeo (multimídia), e texto
@@ -84,14 +106,29 @@ class ContentAnalyzer:
                 f"Multimídia (áudio/vídeo): {'sim' if tem_multimidia else 'não'}",
                 f"Texto: {'sim' if tem_texto else 'não'}",
             ],
-            recomendacoes=["Adicionar conteúdo em múltiplos formatos (texto, imagem, áudio, vídeo)"] if not tem_representacao_variada else [],
+            recomendacoes=(
+                [
+                    "Adicionar conteúdo em múltiplos formatos (texto, imagem, áudio, vídeo)"
+                ]
+                if not tem_representacao_variada
+                else []
+            ),
             severidade="media",
         )
 
-    def _check_multiplos_acao_expressao(self, html_files: List) -> Optional[EvaluationResult]:
+    def _check_multiplos_acao_expressao(
+        self, html_files: List
+    ) -> Optional[EvaluationResult]:
         """E3: Verifica múltiplos meios de ação e expressão (interatividade)."""
         tem_interatividade = False
-        seletores_interativos = ["button", "input", "select", "textarea", "a[href]", "[onclick]"]
+        seletores_interativos = [
+            "button",
+            "input",
+            "select",
+            "textarea",
+            "a[href]",
+            "[onclick]",
+        ]
 
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
@@ -108,7 +145,17 @@ class ContentAnalyzer:
             categoria="educacional",
             cumprida=tem_interatividade,
             score=1.0 if tem_interatividade else 0.0,
-            evidencias=["Elementos interativos encontrados"] if tem_interatividade else ["Nenhum elemento interativo encontrado"],
-            recomendacoes=["Adicionar formulários, botões e outras formas de interação do usuário"] if not tem_interatividade else [],
+            evidencias=(
+                ["Elementos interativos encontrados"]
+                if tem_interatividade
+                else ["Nenhum elemento interativo encontrado"]
+            ),
+            recomendacoes=(
+                [
+                    "Adicionar formulários, botões e outras formas de interação do usuário"
+                ]
+                if not tem_interatividade
+                else []
+            ),
             severidade="media",
         )

@@ -46,9 +46,26 @@ def clean_text(text: str) -> str:
 def has_immediate_feedback_indicators(text: str) -> bool:
     """Verifica se o texto contém indicadores de feedback imediato."""
     indicators = [
-        "sucesso", "erro", "aviso", "parabéns", "correto", "incorreto",
-        "pontos", "badge", "nível", "conquistado", "feedback",
-        "success", "error", "warning", "congratulations", "correct",
-        "incorrect", "points", "badge", "level", "achieved"
+        "sucesso",
+        "erro",
+        "aviso",
+        "parabéns",
+        "correto",
+        "incorreto",
+        "pontos",
+        "badge",
+        "nível",
+        "conquistado",
+        "feedback",
+        "success",
+        "error",
+        "warning",
+        "congratulations",
+        "correct",
+        "incorrect",
+        "points",
+        "badge",
+        "level",
+        "achieved",
     ]
     return any(ind in text.lower() for ind in indicators)

@@ -48,6 +48,7 @@ class TestIntegracaoAvaliacao(unittest.TestCase):
 
     def tearDown(self):
         import shutil
+
         shutil.rmtree(self.tempdir)
 
     def test_fluxo_completo_usabilidade(self):
@@ -97,14 +98,22 @@ class TestIntegracaoAvaliacao(unittest.TestCase):
         html_files = scraper.get_all_html_files()
 
         todos_resultados = []
-        for analyzer_class in [UsabilityAnalyzer, AccessibilityAnalyzer, GamificationAnalyzer]:
+        for analyzer_class in [
+            UsabilityAnalyzer,
+            AccessibilityAnalyzer,
+            GamificationAnalyzer,
+        ]:
             analyzer = analyzer_class(scraper)
             todos_resultados.extend(analyzer.analyze_all(html_files))
 
-        self.assertGreater(len(todos_resultados), 10)  # Deve ter pelo menos 10 heurísticas
+        self.assertGreater(
+            len(todos_resultados), 10
+        )  # Deve ter pelo menos 10 heurísticas
         total = len(todos_resultados)
         cumpridas = sum(1 for r in todos_resultados if r.cumprida)
-        score_geral = (sum(r.score for r in todos_resultados) / total * 100) if total > 0 else 0
+        score_geral = (
+            (sum(r.score for r in todos_resultados) / total * 100) if total > 0 else 0
+        )
         self.assertGreaterEqual(score_geral, 0)
         self.assertLessEqual(score_geral, 100)
 

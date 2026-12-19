@@ -25,23 +25,32 @@ class RecommendationEngine:
 
         for r in nao_cumpridas:
             for rec in r.recomendacoes:
-                recomendacoes.append({
-                    "heuristica_id": r.heuristica_id,
-                    "heuristica_nome": r.heuristica_nome,
-                    "categoria": r.categoria,
-                    "severidade": r.severidade,
-                    "recomendacao": rec,
-                    "prioridade": self._calcular_prioridade(r),
-                })
+                recomendacoes.append(
+                    {
+                        "heuristica_id": r.heuristica_id,
+                        "heuristica_nome": r.heuristica_nome,
+                        "categoria": r.categoria,
+                        "severidade": r.severidade,
+                        "recomendacao": rec,
+                        "prioridade": self._calcular_prioridade(r),
+                    }
+                )
 
         return recomendacoes
 
     def _calcular_prioridade(self, resultado: EvaluationResult) -> str:
         """Calcula prioridade baseada em severidade e categoria."""
         pesos_severidade = {"critico": 4, "alta": 3, "media": 2, "baixa": 1}
-        pesos_categoria = {"usabilidade": 3, "acessibilidade": 3, "gamificacao": 2, "educacional": 1}
+        pesos_categoria = {
+            "usabilidade": 3,
+            "acessibilidade": 3,
+            "gamificacao": 2,
+            "educacional": 1,
+        }
 
-        score = pesos_severidade.get(resultado.severidade, 0) + pesos_categoria.get(resultado.categoria, 0)
+        score = pesos_severidade.get(resultado.severidade, 0) + pesos_categoria.get(
+            resultado.categoria, 0
+        )
 
         if score >= 6:
             return "alta"
@@ -72,14 +81,16 @@ class RecommendationEngine:
         for r in recs:
             por_prioridade[r["prioridade"]] += 1
 
-        linhas.extend([
-            f"- Alta prioridade: {por_prioridade['alta']}",
-            f"- Média prioridade: {por_prioridade['media']}",
-            f"- Baixa prioridade: {por_prioridade['baixa']}",
-            f"",
-            f"## Detalhamento por Prioridade",
-            f"",
-        ])
+        linhas.extend(
+            [
+                f"- Alta prioridade: {por_prioridade['alta']}",
+                f"- Média prioridade: {por_prioridade['media']}",
+                f"- Baixa prioridade: {por_prioridade['baixa']}",
+                f"",
+                f"## Detalhamento por Prioridade",
+                f"",
+            ]
+        )
 
         for prioridade in ["alta", "media", "baixa"]:
             recs_p = [r for r in recs if r["prioridade"] == prioridade]
@@ -87,7 +98,9 @@ class RecommendationEngine:
                 linhas.append(f"### {prioridade.title()} Prioridade")
                 linhas.append("")
                 for r in recs_p:
-                    linhas.append(f"- **{r['heuristica_nome']}** ({r['categoria']}, severidade: {r['severidade']})")
+                    linhas.append(
+                        f"- **{r['heuristica_nome']}** ({r['categoria']}, severidade: {r['severidade']})"
+                    )
                     linhas.append(f"  - {r['recomendacao']}")
                 linhas.append("")
 
