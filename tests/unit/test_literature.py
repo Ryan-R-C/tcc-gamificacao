@@ -84,6 +84,26 @@ class TestLiteratureAnalyzer(unittest.TestCase):
         self.assertEqual(data["mean_age"], 22.5)
         self.assertEqual(data["age_range"], "18-30")
 
+    def test_extract_participant_data_control_group(self):
+        data = self.analyzer.extract_participant_data(PRISMA_ARTICLE_HTML)
+        self.assertEqual(data["control_group"], 100)
+
+    def test_control_group_with_both_groups_in_one_sentence(self):
+        html = "<p>60 in the intervention group and 58 in the control group.</p>"
+        data = self.analyzer.extract_participant_data(html)
+        self.assertEqual(data["intervention_group"], 60)
+        self.assertEqual(data["control_group"], 58)
+
+    def test_mean_age_without_number_does_not_crash(self):
+        html = "<p>The mean age. Participants were recruited online.</p>"
+        data = self.analyzer.extract_participant_data(html)
+        self.assertIsNone(data["mean_age"])
+
+    def test_mean_age_ignores_words_containing_mean_and_age(self):
+        html = "<p>We discuss the meaning of engagement for page 3.</p>"
+        data = self.analyzer.extract_participant_data(html)
+        self.assertIsNone(data["mean_age"])
+
     def test_extract_participant_data_dropout(self):
         data = self.analyzer.extract_participant_data(PRISMA_ARTICLE_HTML)
         self.assertEqual(data["dropout_rate"], 12.0)

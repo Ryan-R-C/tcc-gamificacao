@@ -166,12 +166,15 @@ class LiteratureAnalyzer:
         if group_match:
             data['intervention_group'] = int(group_match.group(1))
 
-        control_match = re.search(r'(\d+)\s+in.*(control|comparison).*group', text, re.IGNORECASE)
+        # Local pattern, like the intervention group: a greedy ".*" here took
+        # the first "N in" of the text, e.g. the intervention group size.
+        control_match = re.search(r'(\d+)\s+(?:participants?\s+)?in\s+(?:the\s+)?(?:control|comparison)\s+group', text, re.IGNORECASE)
         if control_match:
             data['control_group'] = int(control_match.group(1))
 
-        # Extract mean age
-        age_match = re.search(r'mean.*?age.*?([\d.]+)', text, re.IGNORECASE)
+        # Extract mean age: whole words "mean age" and a number close by.
+        # "mean.*?age" matched "meaning ... page 3", and "[\d.]+" took a lone "."
+        age_match = re.search(r'\bmean\s+age\b\D{0,20}(\d+(?:\.\d+)?)', text, re.IGNORECASE)
         if age_match:
             data['mean_age'] = float(age_match.group(1))
 
