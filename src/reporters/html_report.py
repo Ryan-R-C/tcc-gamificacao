@@ -1,5 +1,6 @@
 """Geradores de relatório de avaliação heurística."""
 
+import csv
 import json
 from datetime import datetime
 from typing import List, Dict, Any
@@ -59,6 +60,8 @@ class HTMLReporter(BaseReporter):
             </tr>
             """
 
+        bloco_scorecard = _html_scorecard(report.scorecard) if report.scorecard else ""
+
         html = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -117,6 +120,8 @@ class HTMLReporter(BaseReporter):
                 <div class="label">Avaliação geral</div>
             </div>
         </div>
+
+        {bloco_scorecard}
 
         <table>
             <thead>
@@ -184,6 +189,9 @@ class MarkdownReporter(BaseReporter):
             status = "✓" if r.cumprida else "✗"
             lines.append(f"| {r.heuristica_id} | {r.heuristica_nome} | {r.categoria} | {r.severidade} | {r.score*100:.0f}% | {status} |")
 
+        if report.scorecard:
+            lines.extend(_linhas_scorecard_markdown(report.scorecard))
+
         lines.extend([
             f"",
             f"## Recomendações",
@@ -200,3 +208,79 @@ class MarkdownReporter(BaseReporter):
                 f.write(content)
 
         return content
+
+
+NOMES_CRITERIOS = {
+    "conformidade": "Conformidade geral",
+    "gravidade": "Gravidade",
+    "gamificacao": "Cobertura de gamificação",
+    "acessibilidade": "Acessibilidade",
+}
+
+
+def _linhas_scorecard_markdown(scorecard: dict) -> List[str]:
+    lines = [
+        "",
+        "## Scorecard",
+        "",
+        "| Critério | Peso | Score |",
+        "|----------|------|-------|",
+    ]
+    for nome, dados in scorecard["criterios"].items():
+        score = "não avaliado" if dados["score"] is None else f"{dados['score']:.1f}%"
+        lines.append(f"| {NOMES_CRITERIOS.get(nome, nome)} | {dados['peso'] * 100:.0f}% | {score} |")
+    lines.extend([
+        "",
+        f"**Score final:** {scorecard['score_final']:.1f}% ({scorecard['classificacao']})",
+    ])
+    return lines
+
+
+def _html_scorecard(scorecard: dict) -> str:
+    linhas = "".join(
+        f"<tr><td>{NOMES_CRITERIOS.get(nome, nome)}</td><td>{dados['peso'] * 100:.0f}%</td>"
+        f"<td>{'não avaliado' if dados['score'] is None else format(dados['score'], '.1f') + '%'}</td></tr>"
+        for nome, dados in scorecard["criterios"].items()
+    )
+    return f"""<div class="recomendacoes" style="margin: 0 0 30px">
+            <h3>🎯 Scorecard</h3>
+            <table>
+                <thead><tr><th>Critério</th><th>Peso</th><th>Score</th></tr></thead>
+                <tbody>{linhas}</tbody>
+            </table>
+            <p><strong>Score final:</strong> {scorecard['score_final']:.1f}% ({scorecard['classificacao']})</p>
+        </div>"""
+
+
+class CSVReporter(BaseReporter):
+    """Gera relatório em CSV: uma linha por heurística, para planilhas."""
+
+    COLUNAS = [
+        "heuristica_id",
+        "heuristica_nome",
+        "categoria",
+        "severidade",
+        "wcag_criterio",
+        "cumprida",
+        "score",
+        "evidencias",
+        "recomendacoes",
+    ]
+
+    def generate(self, report: EvaluationReport, output_path: str) -> None:
+        # utf-8-sig: o Excel só reconhece acentos em CSV com BOM.
+        with open(output_path, "w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=self.COLUNAS)
+            writer.writeheader()
+            for r in report.resultados:
+                writer.writerow({
+                    "heuristica_id": r.heuristica_id,
+                    "heuristica_nome": r.heuristica_nome,
+                    "categoria": r.categoria,
+                    "severidade": r.severidade,
+                    "wcag_criterio": r.wcag_criterio or "",
+                    "cumprida": "sim" if r.cumprida else "nao",
+                    "score": f"{r.score * 100:.0f}",
+                    "evidencias": " | ".join(r.evidencias),
+                    "recomendacoes": " | ".join(r.recomendacoes),
+                })

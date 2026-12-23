@@ -51,6 +51,7 @@ class EvaluationReport:
     resultados: List[EvaluationResult] = field(default_factory=list)
     por_categoria: dict = field(default_factory=dict)
     recomendacoes: List[str] = field(default_factory=list)
+    scorecard: Optional[dict] = None  # Scorecard.to_dict() (metodologia, seção 8)
 
     @property
     def percentual_cumprimento(self) -> float:
@@ -84,4 +85,5 @@ class EvaluationReport:
             "resultados": [r.to_dict() for r in self.resultados],
             "por_categoria": self.por_categoria,
             "recomendacoes": self.recomendacoes,
+            "scorecard": self.scorecard,
         }

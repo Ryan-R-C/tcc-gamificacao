@@ -2,5 +2,12 @@
 
 from .engagement import EngagementMetrics
 from .retention import RetentionMetrics
+from .scorecard import Scorecard, calcular_scorecard, classificar
 
-__all__ = ["EngagementMetrics", "RetentionMetrics"]
+__all__ = [
+    "EngagementMetrics",
+    "RetentionMetrics",
+    "Scorecard",
+    "calcular_scorecard",
+    "classificar",
+]

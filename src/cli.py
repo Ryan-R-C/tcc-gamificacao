@@ -11,7 +11,13 @@ from src.analyzers.accessibility import AccessibilityAnalyzer
 from src.analyzers.usability import UsabilityAnalyzer
 from src.analyzers.gamification import GamificationAnalyzer
 from src.analyzers.content import ContentAnalyzer
-from src.reporters.html_report import HTMLReporter, JSONReporter, MarkdownReporter
+from src.metrics.scorecard import calcular_scorecard
+from src.reporters.html_report import (
+    CSVReporter,
+    HTMLReporter,
+    JSONReporter,
+    MarkdownReporter,
+)
 from src.models.result import EvaluationReport, EvaluationResult
 
 SEVERITY_ORDER = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
@@ -53,7 +59,7 @@ def avaliar(
         plataforma: Path to the platform files.
         config: Path to configuration file (heuristics.yaml).
         output: Output file path.
-        formato: Report format (html, json, markdown).
+        formato: Report format (html, json, markdown, csv).
         categorias: Categories to evaluate (usabilidade, acessibilidade,
             gamificacao, educacional).
         severidade_minima: Minimum severity to include (baixa, media, alta,
@@ -142,12 +148,17 @@ def avaliar(
         resultados=resultados,
         por_categoria=por_categoria,
         recomendacoes=recomendacoes,
+        scorecard=calcular_scorecard(resultados).to_dict(),
     )
 
     print(f"\n✅ Avaliação concluída!")
     print(f"   Score geral: {score_geral:.1f}%")
     print(f"   Heurísticas cumpridas: {cumpridas}/{total}")
     print(f"   Classificação: {report.classificacao}")
+    print(
+        f"   Scorecard: {report.scorecard['score_final']:.1f}% "
+        f"({report.scorecard['classificacao']})"
+    )
 
     # 8. Gerar relatório de saída
     if formato == "html":
@@ -156,6 +167,8 @@ def avaliar(
         reporter = JSONReporter()
     elif formato == "markdown":
         reporter = MarkdownReporter()
+    elif formato == "csv":
+        reporter = CSVReporter()
     else:
         raise ValueError(f"Formato não suportado: {formato}")
 
@@ -197,7 +210,7 @@ def main():
     )
     avaliar_parser.add_argument(
         "--formato",
-        choices=["html", "json", "markdown"],
+        choices=["html", "json", "markdown", "csv"],
         default="html",
         help="Formato do relatório",
     )

@@ -38,7 +38,7 @@ Quatro módulos de análise:
 Saída em formato:
 - HTML (relatório visual com cores por severidade)
 - JSON (dados brutos para integração)
-- CSV (para planilhas)
+- CSV (para planilhas, `--formato csv`)
 - Markdown (para documentação)
 
 ---
@@ -206,6 +206,12 @@ python -m src.cli recomendar \
 | Gravidade média | 30% | média ponderada de severidade |
 | Cobertura de gamificação | 20% | (regras gamificação cumpridas / total gamificação) × 100 |
 | Acessibilidade | 10% | (regras WCAG cumpridas / total WCAG) × 100 |
+
+**Gravidade:** calculada como `100 × (1 − Σ peso das não cumpridas / Σ peso de todas)`, com peso por severidade baixa=1, media=2, alta=3, critico=4. Assim, "maior é melhor", como nos demais critérios.
+
+**Categoria não avaliada:** se a avaliação não incluir gamificação ou acessibilidade, o critério correspondente fica "não avaliado" e o seu peso é redistribuído proporcionalmente entre os demais.
+
+Implementação: `src/metrics/scorecard.py`. O scorecard aparece nos relatórios HTML, Markdown e JSON (`scorecard`); o relatório CSV (`--formato csv`) traz uma linha por heurística.
 
 **Classificação Final:**
 - 90-100%: Excelente
