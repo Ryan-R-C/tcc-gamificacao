@@ -1,5 +1,7 @@
 """Analisador de heurísticas de usabilidade (Nielsen)."""
 
+import re
+import unicodedata
 from typing import List, Optional
 from bs4 import BeautifulSoup
 
@@ -8,7 +10,20 @@ from src.utils.scraper import PlatformScraper
 
 
 class UsabilityAnalyzer:
-    """Analisador das 10 heurísticas de usabilidade de Nielsen."""
+    """Analisador das 10 heurísticas de usabilidade de Nielsen (H1 a H10).
+
+    IDs, nomes e severidades seguem as entradas ``usabilidade`` de
+    ``src/config/heuristics.yaml``.
+    """
+
+    # H2: termos familiares ao estudante (comparados sem acento e sem caixa)
+    PALAVRAS_CHAVE_H2 = ["nível", "pontos", "badge", "ranking", "missão", "desafio"]
+    MIN_PALAVRAS_H2 = 2
+
+    SELETORES_H3 = ["[data-cancel]", ".btn-cancel", ".btn-voltar", ".close"]
+    SELETORES_H7 = ["[data-shortcut]", ".shortcut", "[accesskey]"]
+    SELETORES_H9 = [".error", ".alert-error", "[data-erro]", "[role=alert]", "[aria-live]"]
+    SELETORES_H10 = [".ajuda", ".tutorial", ".guide", ".help", "[data-tutorial]"]
 
     def __init__(self, scraper: PlatformScraper):
         self.scraper = scraper
@@ -20,6 +35,12 @@ class UsabilityAnalyzer:
         # H1: Visibilidade do estado do sistema
         results.append(self._check_visibility_of_system_status(html_files))
 
+        # H2: Correspondência entre sistema e mundo real
+        results.append(self._check_match_real_world(html_files))
+
+        # H3: Controle e liberdade do usuário
+        results.append(self._check_user_control_freedom(html_files))
+
         # H4: Consistência e padrões
         results.append(self._check_consistency(html_files))
 
@@ -29,8 +50,17 @@ class UsabilityAnalyzer:
         # H6: Reconhecimento em vez de recordação
         results.append(self._check_recognition_over_recall(html_files))
 
+        # H7: Flexibilidade e eficiência de uso
+        results.append(self._check_flexibility_efficiency(html_files))
+
         # H8: Estética e design minimalista
         results.append(self._check_minimalist_design(html_files))
+
+        # H9: Ajuda para reconhecer, diagnosticar e recuperar erros
+        results.append(self._check_error_recovery(html_files))
+
+        # H10: Ajuda e documentação
+        results.append(self._check_help_documentation(html_files))
 
         return [r for r in results if r is not None]
 
@@ -155,4 +185,120 @@ class UsabilityAnalyzer:
             evidencias=[f"{total_inline_styles} elementos com estilo inline encontrados"],
             recomendacoes=["Mover estilos inline para arquivos CSS externos"] if not cumprida else [],
             severidade="baixa",
+        )
+
+    @staticmethod
+    def _normalize(texto: str) -> str:
+        """Remove acentos e converte para minúsculas."""
+        decomposto = unicodedata.normalize("NFKD", texto)
+        return "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
+
+    def _find_selectors(self, html_files: List, seletores: List[str]) -> List[str]:
+        """Retorna evidências dos seletores CSS encontrados nos arquivos HTML."""
+        evidencias = []
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            for seletor in seletores:
+                if soup.select(seletor):
+                    evidencias.append(f"Encontrado '{seletor}' em {file_path.name}")
+        return evidencias
+
+    def _selector_result(
+        self,
+        html_files: List,
+        seletores: List[str],
+        heuristica_id: str,
+        heuristica_nome: str,
+        severidade: str,
+        recomendacoes: List[str],
+    ) -> EvaluationResult:
+        """Resultado binário: cumprida se algum seletor for encontrado."""
+        evidencias = self._find_selectors(html_files, seletores)
+        cumprida = bool(evidencias)
+        return EvaluationResult(
+            heuristica_id=heuristica_id,
+            heuristica_nome=heuristica_nome,
+            categoria="usabilidade",
+            cumprida=cumprida,
+            score=1.0 if cumprida else 0.0,
+            evidencias=evidencias if cumprida else [f"Nenhum elemento ({', '.join(seletores)}) encontrado"],
+            recomendacoes=[] if cumprida else recomendacoes,
+            severidade=severidade,
+        )
+
+    def _check_match_real_world(self, html_files: List) -> Optional[EvaluationResult]:
+        """H2: Verifica se a interface usa termos familiares (nível, pontos, missão...)."""
+        encontradas = {}
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            texto = self._normalize(self.scraper.extract_text_content(soup))
+            for palavra in self.PALAVRAS_CHAVE_H2:
+                if palavra in encontradas:
+                    continue
+                if re.search(rf"\b{re.escape(self._normalize(palavra))}", texto):
+                    encontradas[palavra] = file_path.name
+
+        total = len(encontradas)
+        cumprida = total >= self.MIN_PALAVRAS_H2
+        evidencias = [f"Termo '{p}' encontrado em {arq}" for p, arq in encontradas.items()]
+
+        return EvaluationResult(
+            heuristica_id="h2_correspondencia_mundo_real",
+            heuristica_nome="Correspondência entre sistema e mundo real",
+            categoria="usabilidade",
+            cumprida=cumprida,
+            score=min(1.0, total / 3),
+            evidencias=evidencias if evidencias else ["Nenhum termo familiar de gamificação encontrado no texto"],
+            recomendacoes=[
+                "Usar termos familiares ao estudante (nível, pontos, missão, desafio, ranking) "
+                f"em vez de jargão técnico; encontrados {total} de {len(self.PALAVRAS_CHAVE_H2)}"
+            ] if not cumprida else [],
+            severidade="media",
+        )
+
+    def _check_user_control_freedom(self, html_files: List) -> Optional[EvaluationResult]:
+        """H3: Verifica se há saídas de emergência (cancelar, voltar, fechar)."""
+        return self._selector_result(
+            html_files,
+            self.SELETORES_H3,
+            "h3_controle_liberdade",
+            "Controle e liberdade do usuário",
+            "media",
+            ["Adicionar botões de cancelar, voltar ou fechar (ex.: .btn-cancel, .btn-voltar, [data-cancel])"],
+        )
+
+    def _check_flexibility_efficiency(self, html_files: List) -> Optional[EvaluationResult]:
+        """H7: Verifica se há aceleradores (atalhos de teclado) para usuários experientes."""
+        return self._selector_result(
+            html_files,
+            self.SELETORES_H7,
+            "h7_flexibilidade_eficiencia",
+            "Flexibilidade e eficiência de uso",
+            "baixa",
+            ["Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) para ações frequentes"],
+        )
+
+    def _check_error_recovery(self, html_files: List) -> Optional[EvaluationResult]:
+        """H9: Verifica se há áreas para mensagens de erro claras e anunciadas."""
+        return self._selector_result(
+            html_files,
+            self.SELETORES_H9,
+            "h9_ajuda_reconhecer_erros",
+            "Ajuda para reconhecer, diagnosticar e recuperar erros",
+            "alta",
+            [
+                "Exibir mensagens de erro em linguagem clara, com sugestão de correção, "
+                "em elementos .error ou com role=\"alert\"/aria-live para leitores de tela"
+            ],
+        )
+
+    def _check_help_documentation(self, html_files: List) -> Optional[EvaluationResult]:
+        """H10: Verifica se há ajuda, tutorial ou guia disponível."""
+        return self._selector_result(
+            html_files,
+            self.SELETORES_H10,
+            "h10_ajuda_documentacao",
+            "Ajuda e documentação",
+            "baixa",
+            ["Adicionar seção de ajuda, tutorial ou guia de uso (ex.: .ajuda, .tutorial, [data-tutorial])"],
         )
