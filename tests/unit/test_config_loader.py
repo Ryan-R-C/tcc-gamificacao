@@ -52,6 +52,64 @@ class TestCarregarHeuristicas(unittest.TestCase):
         with self.assertRaises(ValueError):
             carregar_heuristicas(caminho)
 
+    def _escrever(self, conteudo):
+        caminho = Path(self.tempdir) / "h.yaml"
+        caminho.write_text(conteudo, encoding="utf-8")
+        return caminho
+
+    def _entrada(self, chave="h1", severidade="alta", extra=""):
+        return (
+            f"    {chave}:\n"
+            f"      id: {chave}\n"
+            f"      nome: N\n"
+            f"      descricao: D\n"
+            f"      severidade: \"{severidade}\"\n{extra}"
+        )
+
+    def test_severidade_normalizada(self):
+        caminho = self._escrever(
+            "heuristicas:\n  usabilidade:\n" + self._entrada(severidade=" Crítico ")
+            + self._entrada(chave="h2", severidade="Média")
+        )
+        heuristicas = carregar_heuristicas(caminho)
+        self.assertEqual(heuristicas["h1"].severidade, "critico")
+        self.assertEqual(heuristicas["h2"].severidade, "media")
+
+    def test_severidade_invalida(self):
+        caminho = self._escrever(
+            "heuristicas:\n  usabilidade:\n" + self._entrada(severidade="grave")
+        )
+        with self.assertRaises(ValueError) as ctx:
+            carregar_heuristicas(caminho)
+        self.assertIn(str(caminho), str(ctx.exception))
+        self.assertIn("h1", str(ctx.exception))
+
+    def test_campo_obrigatorio_ausente(self):
+        caminho = self._escrever(
+            "heuristicas:\n  usabilidade:\n    h1:\n      nome: N\n      severidade: alta\n"
+        )
+        with self.assertRaises(ValueError) as ctx:
+            carregar_heuristicas(caminho)
+        self.assertIn(str(caminho), str(ctx.exception))
+        self.assertIn("h1", str(ctx.exception))
+
+    def test_entrada_nao_dicionario(self):
+        caminho = self._escrever("heuristicas:\n  usabilidade:\n    h1: texto\n")
+        with self.assertRaises(ValueError) as ctx:
+            carregar_heuristicas(caminho)
+        self.assertIn(str(caminho), str(ctx.exception))
+        self.assertIn("h1", str(ctx.exception))
+
+    def test_id_duplicado_entre_categorias(self):
+        caminho = self._escrever(
+            "heuristicas:\n  usabilidade:\n" + self._entrada()
+            + "  gamificacao:\n" + self._entrada()
+        )
+        with self.assertRaises(ValueError) as ctx:
+            carregar_heuristicas(caminho)
+        self.assertIn("duplicado", str(ctx.exception))
+        self.assertIn("h1", str(ctx.exception))
+
 
 class TestAvaliarComConfig(unittest.TestCase):
     """Testes de avaliar(config=...) aplicando o YAML aos resultados."""

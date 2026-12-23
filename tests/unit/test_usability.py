@@ -63,7 +63,7 @@ POSITIVOS = {
     "h2_correspondencia_mundo_real": "<p>Ganhe pontos e suba de nível no ranking.</p>",
     "h3_controle_liberdade": "<button data-cancel>Cancelar</button>",
     "h7_flexibilidade_eficiencia": '<span class="shortcut">Ctrl+S</span>',
-    "h9_ajuda_reconhecer_erros": '<div aria-live="polite"></div>',
+    "h9_ajuda_reconhecer_erros": '<div class="error">Senha incorreta</div>',
     "h10_ajuda_documentacao": '<a class="help" href="#">Ajuda</a>',
 }
 
@@ -106,6 +106,49 @@ def test_h2_ignora_acentos_e_caixa(tmp_path):
     assert r.cumprida is True
     termos = " ".join(r.evidencias)
     assert "nível" in termos and "missão" in termos
+
+
+def test_h9_ignora_aria_live(tmp_path):
+    """aria-live também marca contadores de pontos: não é evidência de erro."""
+    html = '<html><body><span aria-live="polite">120 pontos</span></body></html>'
+    r = analisar(tmp_path, html)["h9_ajuda_reconhecer_erros"]
+    assert r.cumprida is False
+
+
+def test_h2_exige_fronteira_de_palavra_no_fim(tmp_path):
+    html = "<html><body><p>Teste de nivelamento e pontos.</p></body></html>"
+    r = analisar(tmp_path, html)["h2_correspondencia_mundo_real"]
+    assert r.cumprida is False
+    assert "nível" not in " ".join(r.evidencias)
+
+
+def test_h2_score_coerente_com_regra(tmp_path):
+    uma = analisar(tmp_path, "<html><body><p>Ganhe pontos.</p></body></html>")
+    assert uma["h2_correspondencia_mundo_real"].score == 0.5
+    duas = analisar(tmp_path, "<html><body><p>Ganhe pontos no ranking.</p></body></html>")
+    assert duas["h2_correspondencia_mundo_real"].cumprida is True
+    assert duas["h2_correspondencia_mundo_real"].score == 1.0
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "<button>Cancelar</button>",
+        "<a href='index.html'>  Voltar ao início</a>",
+        "<button><span>FECHAR</span></button>",
+        "<a href='#'>Sair</a>",
+    ],
+)
+def test_h3_aceita_texto_de_saida(tmp_path, html):
+    r = analisar(tmp_path, f"<html><body>{html}</body></html>")["h3_controle_liberdade"]
+    assert r.cumprida is True
+    assert r.score == 1.0
+
+
+def test_h3_ignora_texto_que_nao_comeca_com_saida(tmp_path):
+    html = "<html><body><button>Não quero sair</button><a>Saiba mais</a></body></html>"
+    r = analisar(tmp_path, html)["h3_controle_liberdade"]
+    assert r.cumprida is False
 
 
 def test_h2_ignora_texto_de_script(tmp_path):

@@ -209,6 +209,8 @@ python -m src.cli recomendar \
 
 **Gravidade:** calculada como `100 × (1 − Σ peso das não cumpridas / Σ peso de todas)`, com peso por severidade baixa=1, media=2, alta=3, critico=4. Assim, "maior é melhor", como nos demais critérios.
 
+**Acessibilidade:** usa os resultados da categoria `acessibilidade` (as verificações WCAG).
+
 **Categoria não avaliada:** se a avaliação não incluir gamificação ou acessibilidade, o critério correspondente fica "não avaliado" e o seu peso é redistribuído proporcionalmente entre os demais.
 
 Implementação: `src/metrics/scorecard.py`. O scorecard aparece nos relatórios HTML, Markdown e JSON (`scorecard`); o relatório CSV (`--formato csv`) traz uma linha por heurística.

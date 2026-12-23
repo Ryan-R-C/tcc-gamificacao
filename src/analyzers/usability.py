@@ -21,8 +21,14 @@ class UsabilityAnalyzer:
     MIN_PALAVRAS_H2 = 2
 
     SELETORES_H3 = ["[data-cancel]", ".btn-cancel", ".btn-voltar", ".close"]
+    # H3: palavras de saída; um button/a cujo texto visível (sem acento e sem
+    # caixa) seja uma delas ou comece com ela também cumpre a heurística
+    TEXTOS_SAIDA_H3 = ["cancelar", "voltar", "fechar", "sair"]
     SELETORES_H7 = ["[data-shortcut]", ".shortcut", "[accesskey]"]
-    SELETORES_H9 = [".error", ".alert-error", "[data-erro]", "[role=alert]", "[aria-live]"]
+    # H9: seletores do heuristics.yaml + [role=alert], que anuncia mensagens
+    # urgentes (erros) a leitores de tela. [aria-live] fica de fora: também
+    # marca contadores de pontos e placares, o que daria falso positivo.
+    SELETORES_H9 = [".error", ".alert-error", "[data-erro]", "[role=alert]"]
     SELETORES_H10 = [".ajuda", ".tutorial", ".guide", ".help", "[data-tutorial]"]
 
     def __init__(self, scraper: PlatformScraper):
@@ -235,7 +241,7 @@ class UsabilityAnalyzer:
             for palavra in self.PALAVRAS_CHAVE_H2:
                 if palavra in encontradas:
                     continue
-                if re.search(rf"\b{re.escape(self._normalize(palavra))}", texto):
+                if re.search(rf"\b{re.escape(self._normalize(palavra))}\b", texto):
                     encontradas[palavra] = file_path.name
 
         total = len(encontradas)
@@ -247,7 +253,7 @@ class UsabilityAnalyzer:
             heuristica_nome="Correspondência entre sistema e mundo real",
             categoria="usabilidade",
             cumprida=cumprida,
-            score=min(1.0, total / 3),
+            score=min(1.0, total / self.MIN_PALAVRAS_H2),
             evidencias=evidencias if evidencias else ["Nenhum termo familiar de gamificação encontrado no texto"],
             recomendacoes=[
                 "Usar termos familiares ao estudante (nível, pontos, missão, desafio, ranking) "
@@ -257,8 +263,12 @@ class UsabilityAnalyzer:
         )
 
     def _check_user_control_freedom(self, html_files: List) -> Optional[EvaluationResult]:
-        """H3: Verifica se há saídas de emergência (cancelar, voltar, fechar)."""
-        return self._selector_result(
+        """H3: Verifica se há saídas de emergência (cancelar, voltar, fechar).
+
+        Aceita os seletores de SELETORES_H3 ou um ``button``/``a`` cujo texto
+        visível seja ou comece com cancelar, voltar, fechar ou sair.
+        """
+        resultado = self._selector_result(
             html_files,
             self.SELETORES_H3,
             "h3_controle_liberdade",
@@ -266,6 +276,25 @@ class UsabilityAnalyzer:
             "media",
             ["Adicionar botões de cancelar, voltar ou fechar (ex.: .btn-cancel, .btn-voltar, [data-cancel])"],
         )
+        padrao = re.compile(rf"^(?:{'|'.join(self.TEXTOS_SAIDA_H3)})\b")
+        evidencias_texto = []
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            for el in soup.find_all(["button", "a"]):
+                texto = self._normalize(el.get_text(" ", strip=True))
+                if padrao.match(texto):
+                    evidencias_texto.append(
+                        f"Encontrado <{el.name}> '{el.get_text(' ', strip=True)}' em {file_path.name}"
+                    )
+                    break
+        if evidencias_texto:
+            if not resultado.cumprida:
+                resultado.evidencias = []
+            resultado.evidencias.extend(evidencias_texto)
+            resultado.cumprida = True
+            resultado.score = 1.0
+            resultado.recomendacoes = []
+        return resultado
 
     def _check_flexibility_efficiency(self, html_files: List) -> Optional[EvaluationResult]:
         """H7: Verifica se há aceleradores (atalhos de teclado) para usuários experientes."""
@@ -288,7 +317,7 @@ class UsabilityAnalyzer:
             "alta",
             [
                 "Exibir mensagens de erro em linguagem clara, com sugestão de correção, "
-                "em elementos .error ou com role=\"alert\"/aria-live para leitores de tela"
+                "em elementos .error ou com role=\"alert\" para leitores de tela"
             ],
         )
 

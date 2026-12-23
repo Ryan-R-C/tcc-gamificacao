@@ -2,6 +2,7 @@
 
 import csv
 import json
+from html import escape
 from datetime import datetime
 from typing import List, Dict, Any
 
@@ -44,15 +45,15 @@ class HTMLReporter(BaseReporter):
             cor = cores_severidade.get(r.severidade, "#6c757d")
             status_classe = "sucesso" if r.cumprida else "falha"
             status_texto = "✓ Cumprida" if r.cumprida else "✗ Não Cumprida"
-            evidencias = "<br>".join([f"• {e}" for e in r.evidencias]) if r.evidencias else "—"
-            recomendacoes = "<br>".join([f"• {rec}" for rec in r.recomendacoes]) if r.recomendacoes else "—"
+            evidencias = "<br>".join([f"• {escape(e)}" for e in r.evidencias]) if r.evidencias else "—"
+            recomendacoes = "<br>".join([f"• {escape(rec)}" for rec in r.recomendacoes]) if r.recomendacoes else "—"
 
             linhas_resultados += f"""
             <tr class="{status_classe}">
-                <td>{r.heuristica_id}</td>
-                <td>{r.heuristica_nome}</td>
-                <td>{r.categoria}</td>
-                <td><span style="color: {cor}; font-weight: bold">{r.severidade.upper()}</span></td>
+                <td>{escape(r.heuristica_id)}</td>
+                <td>{escape(r.heuristica_nome)}</td>
+                <td>{escape(r.categoria)}</td>
+                <td><span style="color: {cor}; font-weight: bold">{escape(r.severidade.upper())}</span></td>
                 <td>{r.score * 100:.0f}%</td>
                 <td>{status_texto}</td>
                 <td>{evidencias}</td>
@@ -67,7 +68,7 @@ class HTMLReporter(BaseReporter):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relatório de Avaliação Heurística - {report.plataforma}</title>
+    <title>Relatório de Avaliação Heurística - {escape(report.plataforma)}</title>
     <style>
         body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f7fa; }}
         .container {{ max-width: 1200px; margin: 0 auto; }}
@@ -100,7 +101,7 @@ class HTMLReporter(BaseReporter):
     <div class="container">
         <div class="header">
             <h1>📊 Relatório de Avaliação Heurística</h1>
-            <p>Plataforma: {report.plataforma} | Data: {report.data_avaliacao}</p>
+            <p>Plataforma: {escape(report.plataforma)} | Data: {escape(report.data_avaliacao)}</p>
         </div>
 
         <div class="stats">
@@ -116,7 +117,7 @@ class HTMLReporter(BaseReporter):
             </div>
             <div class="stat-card">
                 <h3>Classificação</h3>
-                <div class="valor classificacao {report.classificacao.lower()}">{report.classificacao}</div>
+                <div class="valor classificacao {escape(report.classificacao.lower())}">{escape(report.classificacao)}</div>
                 <div class="label">Avaliação geral</div>
             </div>
         </div>
@@ -144,7 +145,7 @@ class HTMLReporter(BaseReporter):
         <div class="recomendacoes">
             <h3>📋 Recomendações de Melhoria</h3>
             <ul>
-                {"".join([f"<li>{rec}</li>" for rec in report.recomendacoes]) if report.recomendacoes else "<li>Nenhuma recomendação crítica. Parabéns!</li>"}
+                {"".join([f"<li>{escape(rec)}</li>" for rec in report.recomendacoes]) if report.recomendacoes else "<li>Nenhuma recomendação crítica. Parabéns!</li>"}
             </ul>
         </div>
 
@@ -231,14 +232,19 @@ def _linhas_scorecard_markdown(scorecard: dict) -> List[str]:
         lines.append(f"| {NOMES_CRITERIOS.get(nome, nome)} | {dados['peso'] * 100:.0f}% | {score} |")
     lines.extend([
         "",
-        f"**Score final:** {scorecard['score_final']:.1f}% ({scorecard['classificacao']})",
+        f"**Score final:** {_texto_score_final(scorecard)} ({scorecard['classificacao']})",
     ])
     return lines
 
 
+def _texto_score_final(scorecard: dict) -> str:
+    score = scorecard["score_final"]
+    return "sem dados" if score is None else f"{score:.1f}%"
+
+
 def _html_scorecard(scorecard: dict) -> str:
     linhas = "".join(
-        f"<tr><td>{NOMES_CRITERIOS.get(nome, nome)}</td><td>{dados['peso'] * 100:.0f}%</td>"
+        f"<tr><td>{escape(NOMES_CRITERIOS.get(nome, nome))}</td><td>{dados['peso'] * 100:.0f}%</td>"
         f"<td>{'não avaliado' if dados['score'] is None else format(dados['score'], '.1f') + '%'}</td></tr>"
         for nome, dados in scorecard["criterios"].items()
     )
@@ -248,7 +254,7 @@ def _html_scorecard(scorecard: dict) -> str:
                 <thead><tr><th>Critério</th><th>Peso</th><th>Score</th></tr></thead>
                 <tbody>{linhas}</tbody>
             </table>
-            <p><strong>Score final:</strong> {scorecard['score_final']:.1f}% ({scorecard['classificacao']})</p>
+            <p><strong>Score final:</strong> {_texto_score_final(scorecard)} ({escape(scorecard['classificacao'])})</p>
         </div>"""
 
 
@@ -273,7 +279,7 @@ class CSVReporter(BaseReporter):
             writer = csv.DictWriter(f, fieldnames=self.COLUNAS)
             writer.writeheader()
             for r in report.resultados:
-                writer.writerow({
+                writer.writerow({k: _celula_segura(v) for k, v in {
                     "heuristica_id": r.heuristica_id,
                     "heuristica_nome": r.heuristica_nome,
                     "categoria": r.categoria,
@@ -283,4 +289,11 @@ class CSVReporter(BaseReporter):
                     "score": f"{r.score * 100:.0f}",
                     "evidencias": " | ".join(r.evidencias),
                     "recomendacoes": " | ".join(r.recomendacoes),
-                })
+                }.items()})
+
+
+def _celula_segura(valor: str) -> str:
+    """Evita injeção de fórmula no Excel/LibreOffice prefixando ``'``."""
+    if valor and valor[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + valor
+    return valor

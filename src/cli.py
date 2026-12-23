@@ -173,9 +173,10 @@ def avaliar(
     print(f"\n✅ Avaliação concluída!")
     print(f"   Score geral: {score_geral:.1f}%")
     print(f"   Heurísticas cumpridas: {cumpridas}/{total}")
-    print(f"   Classificação: {report.classificacao}")
+    print(f"   Classificação (média simples): {report.classificacao}")
+    score_final = report.scorecard["score_final"]
     print(
-        f"   Scorecard: {report.scorecard['score_final']:.1f}% "
+        f"   Scorecard: {'sem dados' if score_final is None else f'{score_final:.1f}%'} "
         f"({report.scorecard['classificacao']})"
     )
 
@@ -237,7 +238,7 @@ def main():
         "--categorias",
         nargs="+",
         choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
-        default=["usabilidade", "acessibilidade", "gamificacao"],
+        default=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
         help="Categorias para avaliar",
     )
     avaliar_parser.add_argument(
