@@ -119,3 +119,16 @@ def test_pagina_vazia_nao_cumpre_novas_heuristicas(tmp_path):
     for hid in POSITIVOS:
         assert resultados[hid].cumprida is False
         assert resultados[hid].score == 0.0
+
+
+
+def test_h5_required_sem_valor_cumpre(tmp_path):
+    """H5: o atributo booleano `required` sem valor conta como validação."""
+    (tmp_path / "index.html").write_text(
+        '<html lang="pt-BR"><body><form><input type="text" required></form></body></html>',
+        encoding="utf-8",
+    )
+    scraper = PlatformScraper(str(tmp_path))
+    resultados = UsabilityAnalyzer(scraper).analyze_all(scraper.get_all_html_files())
+    h5 = next(r for r in resultados if r.heuristica_id == "h5_prevencao_erros")
+    assert h5.cumprida

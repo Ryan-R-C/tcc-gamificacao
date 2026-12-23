@@ -123,7 +123,7 @@ class UsabilityAnalyzer:
             for form in forms:
                 inputs = form.find_all(["input", "select", "textarea"])
                 for inp in inputs:
-                    if inp.get("required") or inp.get("pattern") or inp.get("min") or inp.get("max"):
+                    if any(inp.has_attr(a) for a in ("required", "pattern", "min", "max")):
                         tem_validacao = True
                         break
 
