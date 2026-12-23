@@ -185,8 +185,8 @@ python -m src.cli avaliar \
 # Avaliar com regras específicas
 python -m src.cli avaliar \
     --plataforma ./platform \
-    --categorias usabilidade,gamificacao \
-    --severidade minima alta \
+    --categorias usabilidade gamificacao \
+    --severidade-minima alta \
     --output relatorio.json \
     --formato json
 

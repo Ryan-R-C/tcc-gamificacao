@@ -70,9 +70,12 @@ pip install -r requirements.txt
 ```bash
 python -m src.cli avaliar \
     --plataforma ./caminho/para/plataforma \
-    --heuristicas src/config/heuristics.yaml \
+    --config src/config/heuristics.yaml \
+    --formato html \
     --output ./relatorio_avaliacao.html
 ```
+
+`--formato` aceita `html`, `json`, `markdown` ou `csv`. Com `--config`, a severidade e o nome de cada heurística vêm do YAML; IDs ausentes do arquivo são listados em um aviso e mantêm a severidade padrão do analisador.
 
 ### 3. Revisão Sistemática (PRISMA)
 
