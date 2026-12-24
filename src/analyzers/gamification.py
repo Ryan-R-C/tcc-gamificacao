@@ -5,6 +5,8 @@ G1-G10 follow the gamificacao section of src/config/heuristics.yaml
 literature checks G11-G15 are kept after them.
 """
 
+import re
+import unicodedata
 from typing import List, Optional
 from bs4 import BeautifulSoup
 
@@ -16,6 +18,17 @@ from src.utils.validators import extract_keywords, clean_text
 def _class_selector(word: str) -> str:
     """Creates a CSS selector that matches elements whose class contains the word."""
     return f'[class*="{word}"], [id*="{word}"]'
+
+
+def _normalize(texto: str) -> str:
+    """Strip accents and case-fold the text."""
+    decomposto = unicodedata.normalize("NFKD", texto)
+    return "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
+
+
+def _whole_word(word: str) -> "re.Pattern[str]":
+    """Pattern for the word not glued to other letters or digits."""
+    return re.compile(rf"(?<![a-z0-9]){re.escape(_normalize(word))}(?![a-z0-9])")
 
 
 class GamificationAnalyzer:
@@ -528,9 +541,18 @@ class GamificationAnalyzer:
     # ===== G1-G10: GAMIFICATION HEURISTICS FROM heuristics.yaml =====
 
     def _find_selectors(
-        self, html_files: List, seletores: List[str], palavras: List[str]
+        self,
+        html_files: List,
+        seletores: List[str],
+        palavras: List[str],
+        palavras_inteiras: List[str],
     ) -> List[str]:
-        """Return evidence for the exact selectors and class/id words found."""
+        """Return evidence for the selectors and class/id words found.
+
+        `palavras` match anywhere inside a class or id; `palavras_inteiras`
+        only as a whole word (``meta-diaria`` counts, ``metadata`` does not).
+        """
+        padroes = [(p, _whole_word(p)) for p in palavras_inteiras]
         evidencias = []
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
@@ -542,17 +564,43 @@ class GamificationAnalyzer:
                     evidencias.append(
                         f"Encontrada classe/id contendo '{palavra}' em {file_path.name}"
                     )
+            if not padroes:
+                continue
+            nomes: List[str] = []
+            for tag in soup.select("[class], [id]"):
+                nomes.extend(tag.get("class") or [])
+                nomes.append(str(tag.get("id") or ""))
+            nomes_norm = [_normalize(n) for n in nomes if n]
+            for palavra, padrao in padroes:
+                if any(padrao.search(n) for n in nomes_norm):
+                    evidencias.append(
+                        f"Encontrada classe/id com a palavra '{palavra}' "
+                        f"em {file_path.name}"
+                    )
         return evidencias
 
     def _find_keywords(
-        self, html_files: List, keywords: List[str], minimo: int
+        self,
+        html_files: List,
+        keywords: List[str],
+        minimo: int,
+        palavra_inteira: bool = False,
     ) -> List[str]:
-        """Return evidence for files whose visible text has `minimo` keywords."""
+        """Return evidence for files whose visible text has `minimo` keywords.
+
+        With `palavra_inteira`, keywords match only as whole words of the
+        accent-stripped, case-folded text; otherwise as substrings.
+        """
+        padroes = [(k, _whole_word(k)) for k in keywords]
         evidencias = []
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
-            texto = clean_text(self.scraper.extract_text_content(soup)).lower()
-            encontradas = extract_keywords(texto, keywords)
+            texto = clean_text(self.scraper.extract_text_content(soup))
+            if palavra_inteira:
+                texto_norm = _normalize(texto)
+                encontradas = [k for k, p in padroes if p.search(texto_norm)]
+            else:
+                encontradas = extract_keywords(texto.lower(), keywords)
             if len(encontradas) >= minimo:
                 evidencias.append(
                     f"Termos encontrados em {file_path.name}: "
@@ -571,17 +619,28 @@ class GamificationAnalyzer:
         palavras: Optional[List[str]] = None,
         keywords: Optional[List[str]] = None,
         minimo_keywords: int = 1,
+        seletores_extras: Optional[List[str]] = None,
+        palavras_inteiras: Optional[List[str]] = None,
+        keywords_palavra_inteira: bool = False,
     ) -> EvaluationResult:
         """Binary result for a G1-G10 heuristic.
 
         Met when any `seletor_css` selector from heuristics.yaml, any legacy
         class/id word, or (when given) enough keywords in the visible text are
-        found in the HTML files.
+        found in the HTML files. `seletores_extras` are CSS selectors checked
+        besides the YAML ones.
         """
         seletores = [s.strip() for s in seletores_yaml.split(",")]
-        evidencias = self._find_selectors(html_files, seletores, palavras or [])
+        evidencias = self._find_selectors(
+            html_files,
+            seletores + (seletores_extras or []),
+            palavras or [],
+            palavras_inteiras or [],
+        )
         if keywords:
-            evidencias += self._find_keywords(html_files, keywords, minimo_keywords)
+            evidencias += self._find_keywords(
+                html_files, keywords, minimo_keywords, keywords_palavra_inteira
+            )
         cumprida = bool(evidencias)
         return EvaluationResult(
             heuristica_id=heuristica_id,
@@ -617,9 +676,9 @@ class GamificationAnalyzer:
                 "mission",
                 "missao",
                 "target",
-                "meta",
                 "learning-objective",
             ],
+            palavras_inteiras=["meta"],
         )
 
     def _check_g2_immediate_feedback(self, html_files: List) -> EvaluationResult:
@@ -669,6 +728,7 @@ class GamificationAnalyzer:
                 "xp-bar",
                 "skill-tree",
             ],
+            seletores_extras=["[data-progress]", "[data-progresso]"],
         )
 
     def _check_g4_positive_reinforcement(self, html_files: List) -> EvaluationResult:
@@ -752,19 +812,14 @@ class GamificationAnalyzer:
                 "como-jogar",
                 "how-to-play",
                 "tutorial",
-                "instrucoes",
-                "instructions",
             ],
             keywords=[
                 "como jogar",
                 "regras do jogo",
-                "regras da",
-                "como funciona",
                 "como ganhar",
                 "como pontuar",
                 "how to play",
                 "game rules",
-                "how it works",
             ],
         )
 
@@ -802,6 +857,7 @@ class GamificationAnalyzer:
                 "difficulty",
             ],
             minimo_keywords=2,
+            keywords_palavra_inteira=True,
         )
 
     def _check_g8_user_autonomy(self, html_files: List) -> EvaluationResult:

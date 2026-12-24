@@ -200,3 +200,44 @@ def test_mapa_de_palavras_chave_da_comparacao_usa_os_novos_ids(
     assert KEPT_IDS <= chaves
     assert not chaves & OLD_IDS
     assert all(HEURISTIC_LITERATURE_KEYWORDS[h] for h in heuristicas_gamificacao)
+
+
+@pytest.mark.parametrize(
+    "corpo", ['<div data-progress="40"></div>', '<div data-progresso="40"></div>']
+)
+def test_g3_aceita_atributos_de_progresso(tmp_path, corpo):
+    r = analisar(tmp_path, corpo)["g3_progressao_visivel"]
+    assert r.cumprida is True
+
+
+@pytest.mark.parametrize(
+    "corpo",
+    [
+        "<p>Como funciona a fotossíntese?</p>",
+        "<p>Leia as regras da escola.</p>",
+        '<div class="instructions">Leia o texto e responda</div>',
+    ],
+)
+def test_g6_ignora_texto_que_nao_e_regra_de_jogo(tmp_path, corpo):
+    r = analisar(tmp_path, corpo)["g6_clareza_mecanicas"]
+    assert r.cumprida is False
+
+
+def test_g7_exige_palavra_inteira(tmp_path):
+    r = analisar(tmp_path, "<p>Hardware avançado</p>")["g7_equilibrio_desafio"]
+    assert r.cumprida is False
+
+
+def test_g7_normaliza_acentos(tmp_path):
+    r = analisar(tmp_path, "<p>Nível: FACIL ou DIFICIL</p>")["g7_equilibrio_desafio"]
+    assert r.cumprida is True
+
+
+def test_g1_meta_exige_palavra_inteira(tmp_path):
+    r = analisar(tmp_path, '<div id="metadata">x</div>')["g1_clareza_objetivos"]
+    assert r.cumprida is False
+
+
+def test_g1_meta_como_palavra_cumpre(tmp_path):
+    r = analisar(tmp_path, '<div class="meta-diaria">x</div>')["g1_clareza_objetivos"]
+    assert r.cumprida is True
