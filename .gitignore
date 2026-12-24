@@ -72,5 +72,8 @@ dmypy.json
 *.temp
 .scratch/
 
+# Test outputs
+tmp/
+
 # Claude Code personal settings
 .claude/settings.local.json

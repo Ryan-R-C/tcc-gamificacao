@@ -34,14 +34,21 @@ class UsabilityAnalyzer:
 
         return [r for r in results if r is not None]
 
-    def _check_visibility_of_system_status(self, html_files: List) -> Optional[EvaluationResult]:
+    def _check_visibility_of_system_status(
+        self, html_files: List
+    ) -> Optional[EvaluationResult]:
         """H1: Verifica se há indicadores de progresso/estado do sistema."""
         tem_progresso = False
         evidencias = []
 
         seletores_progresso = [
-            "[data-progress]", ".progress-bar", ".level-indicator",
-            ".xp-bar", ".status", ".notification", ".feedback"
+            "[data-progress]",
+            ".progress-bar",
+            ".level-indicator",
+            ".xp-bar",
+            ".status",
+            ".notification",
+            ".feedback",
         ]
 
         for file_path in html_files:
@@ -58,8 +65,16 @@ class UsabilityAnalyzer:
             categoria="usabilidade",
             cumprida=tem_progresso,
             score=1.0 if tem_progresso else 0.0,
-            evidencias=evidencias if evidencias else ["Nenhum indicador de progresso encontrado"],
-            recomendacoes=["Adicionar barras de progresso, notificações ou indicadores de status"] if not tem_progresso else [],
+            evidencias=(
+                evidencias
+                if evidencias
+                else ["Nenhum indicador de progresso encontrado"]
+            ),
+            recomendacoes=(
+                ["Adicionar barras de progresso, notificações ou indicadores de status"]
+                if not tem_progresso
+                else []
+            ),
             severidade="alta",
         )
 
@@ -79,8 +94,16 @@ class UsabilityAnalyzer:
             categoria="usabilidade",
             cumprida=tem_navegacao,
             score=1.0 if tem_navegacao else 0.0,
-            evidencias=["Elementos de navegação encontrados"] if tem_navegacao else ["Nenhum elemento de navegação consistente encontrado"],
-            recomendacoes=["Adicionar menu de navegação consistente entre páginas"] if not tem_navegacao else [],
+            evidencias=(
+                ["Elementos de navegação encontrados"]
+                if tem_navegacao
+                else ["Nenhum elemento de navegação consistente encontrado"]
+            ),
+            recomendacoes=(
+                ["Adicionar menu de navegação consistente entre páginas"]
+                if not tem_navegacao
+                else []
+            ),
             severidade="media",
         )
 
@@ -93,7 +116,12 @@ class UsabilityAnalyzer:
             for form in forms:
                 inputs = form.find_all(["input", "select", "textarea"])
                 for inp in inputs:
-                    if inp.get("required") or inp.get("pattern") or inp.get("min") or inp.get("max"):
+                    if (
+                        inp.get("required")
+                        or inp.get("pattern")
+                        or inp.get("min")
+                        or inp.get("max")
+                    ):
                         tem_validacao = True
                         break
 
@@ -103,12 +131,24 @@ class UsabilityAnalyzer:
             categoria="usabilidade",
             cumprida=tem_validacao,
             score=1.0 if tem_validacao else 0.0,
-            evidencias=["Campos com validação encontrados"] if tem_validacao else ["Nenhuma validação de entrada encontrada"],
-            recomendacoes=["Adicionar atributos required, pattern, min/max aos campos de formulário"] if not tem_validacao else [],
+            evidencias=(
+                ["Campos com validação encontrados"]
+                if tem_validacao
+                else ["Nenhuma validação de entrada encontrada"]
+            ),
+            recomendacoes=(
+                [
+                    "Adicionar atributos required, pattern, min/max aos campos de formulário"
+                ]
+                if not tem_validacao
+                else []
+            ),
             severidade="media",
         )
 
-    def _check_recognition_over_recall(self, html_files: List) -> Optional[EvaluationResult]:
+    def _check_recognition_over_recall(
+        self, html_files: List
+    ) -> Optional[EvaluationResult]:
         """H6: Verifica se opções estão visíveis (não exigem memorização)."""
         tem_labels_visiveis = False
         for file_path in html_files:
@@ -128,8 +168,16 @@ class UsabilityAnalyzer:
             categoria="usabilidade",
             cumprida=tem_labels_visiveis,
             score=1.0 if tem_labels_visiveis else 0.0,
-            evidencias=["Elementos com rótulos visíveis encontrados"] if tem_labels_visiveis else ["Elementos interativos sem rótulos visíveis"],
-            recomendacoes=["Adicionar texto visível ou aria-label a botões e links"] if not tem_labels_visiveis else [],
+            evidencias=(
+                ["Elementos com rótulos visíveis encontrados"]
+                if tem_labels_visiveis
+                else ["Elementos interativos sem rótulos visíveis"]
+            ),
+            recomendacoes=(
+                ["Adicionar texto visível ou aria-label a botões e links"]
+                if not tem_labels_visiveis
+                else []
+            ),
             severidade="media",
         )
 
@@ -152,7 +200,13 @@ class UsabilityAnalyzer:
             categoria="usabilidade",
             cumprida=cumprida,
             score=score,
-            evidencias=[f"{total_inline_styles} elementos com estilo inline encontrados"],
-            recomendacoes=["Mover estilos inline para arquivos CSS externos"] if not cumprida else [],
+            evidencias=[
+                f"{total_inline_styles} elementos com estilo inline encontrados"
+            ],
+            recomendacoes=(
+                ["Mover estilos inline para arquivos CSS externos"]
+                if not cumprida
+                else []
+            ),
             severidade="baixa",
         )

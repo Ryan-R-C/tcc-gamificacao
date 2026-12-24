@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulos - Plataforma de Ensino de Computação</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav role="navigation">
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="modulos.html" class="active">Módulos</a></li>
+                <li><a href="ranking.html">Ranking</a></li>
+                <li><a href="perfil.html">Perfil</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Módulos de Aprendizado</h1>
+
+        <section class="difficulty-selector">
+            <h2>Selecione o Nível de Dificuldade</h2>
+            <div class="difficulty-options">
+                <button class="difficulty-btn" data-difficulty="beginner">Iniciante</button>
+                <button class="difficulty-btn" data-difficulty="intermediate">Intermediário</button>
+                <button class="difficulty-btn" data-difficulty="advanced">Avançado</button>
+            </div>
+        </section>
+
+        <section class="learning-paths">
+            <h2>Trilhas de Aprendizado</h2>
+            <div class="path-cards">
+                <article class="path-card">
+                    <h3>Fundamentos de Programação</h3>
+                    <p>Variáveis, tipos de dados, operadores</p>
+                    <div class="path-progress" data-progress="80%"></div>
+                    <span class="path-status">Em progresso</span>
+                </article>
+                <article class="path-card">
+                    <h3>Estruturas de Controle</h3>
+                    <p>Condicionais, loops, controle de fluxo</p>
+                    <div class="path-progress" data-progress="60%"></div>
+                    <span class="path-status">Em progresso</span>
+                </article>
+                <article class="path-card">
+                    <h3>Estruturas de Dados</h3>
+                    <p>Listas, dicionários, conjuntos, tuplas</p>
+                    <div class="path-progress" data-progress="0%"></div>
+                    <span class="path-status">Bloqueado</span>
+                </article>
+                <article class="path-card">
+                    <h3>Programação Orientada a Objetos</h3>
+                    <p>Classes, herança, polimorfismo</p>
+                    <div class="path-progress" data-progress="0%"></div>
+                    <span class="path-status">Bloqueado</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="electives">
+            <h2>Módulos Eletivos</h2>
+            <ul>
+                <li><input type="checkbox" id="eletivo1"><label for="eletivo1">Desenvolvimento Web com Flask</label></li>
+                <li><input type="checkbox" id="eletivo2"><label for="eletivo2">Análise de Dados com Pandas</label></li>
+                <li><input type="checkbox" id="eletivo3"><label for="eletivo3">Automação e Scripts</label></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer role="contentinfo">
+        <p>&copy; 2026 Plataforma de Ensino de Computação - TCC UNINTER</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
