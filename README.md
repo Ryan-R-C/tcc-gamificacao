@@ -79,6 +79,14 @@ python -m src.cli avaliar \
 
 `--formato` aceita `html`, `json`, `markdown` ou `csv`. Com `--config`, a severidade e o nome de cada heurística vêm do YAML; IDs ausentes do arquivo são listados em um aviso e mantêm a severidade padrão do analisador.
 
+### Exemplo de relatório
+
+`docs/exemplo/relatorio_exemplo.html` é o relatório gerado para a plataforma de exemplo (`exemplo_plataforma/`), e `docs/exemplo/relatorio_exemplo.png` é um print dele:
+
+![Relatório de exemplo](docs/exemplo/relatorio_exemplo.png)
+
+Para gerar de novo: `python -m src.cli avaliar --plataforma exemplo_plataforma --output docs/exemplo/relatorio_exemplo.html`
+
 ### 3. Revisão Sistemática (PRISMA)
 
 Execute a busca nas bases de dados utilizando as strings definidas em `src/config/search_strings.json` e registre os resultados no template `data/templates/extracao_prisma.csv`.

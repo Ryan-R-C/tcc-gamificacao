@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Avaliação Heurística - exemplo_plataforma</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f7fa; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 10px 0 0; opacity: 0.9; }
+        .stats { display: flex; gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex: 1; }
+        .stat-card h3 { margin: 0 0 10px; color: #667eea; }
+        .stat-card .valor { font-size: 32px; font-weight: bold; color: #333; }
+        .stat-card .label { color: #666; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: #667eea; color: white; font-weight: 600; }
+        tr.sucesso td { background-color: #f0fff4; }
+        tr.falha td { background-color: #fff5f5; }
+        tr:hover { background-color: #f8f9fa; }
+        .recomendacoes { background: white; padding: 25px; border-radius: 8px; margin-top: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .recomendacoes h3 { color: #667eea; margin-top: 0; }
+        .recomendacoes ul { padding-left: 20px; }
+        .classificacao { display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: bold; color: white; }
+        .excelente { background: #28a745; }
+        .bom { background: #17a2b8; }
+        .regular { background: #ffc107; color: #333; }
+        .precisa { background: #dc3545; }
+        .footer { margin-top: 30px; text-align: center; color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Relatório de Avaliação Heurística</h1>
+            <p>Plataforma: exemplo_plataforma | Data: 2026-12-24 16:06:44</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Score Geral</h3>
+                <div class="valor">80.0%</div>
+                <div class="label">Conformidade total</div>
+            </div>
+            <div class="stat-card">
+                <h3>Heurísticas Cumpridas</h3>
+                <div class="valor">32/40</div>
+                <div class="label">80% de conformidade</div>
+            </div>
+            <div class="stat-card">
+                <h3>Classificação</h3>
+                <div class="valor classificacao bom">Bom</div>
+                <div class="label">Avaliação geral</div>
+            </div>
+        </div>
+
+        <div class="recomendacoes" style="margin: 0 0 30px">
+            <h3>🎯 Scorecard</h3>
+            <table>
+                <thead><tr><th>Critério</th><th>Peso</th><th>Score</th></tr></thead>
+                <tbody><tr><td>Conformidade geral</td><td>40%</td><td>80.0%</td></tr><tr><td>Gravidade</td><td>30%</td><td>83.9%</td></tr><tr><td>Cobertura de gamificação</td><td>20%</td><td>82.6%</td></tr><tr><td>Acessibilidade</td><td>10%</td><td>100.0%</td></tr></tbody>
+            </table>
+            <p><strong>Score final:</strong> 83.7% (Bom)</p>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Heurística</th>
+                    <th>Categoria</th>
+                    <th>Severidade</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Evidências</th>
+                    <th>Recomendações</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr class="sucesso">
+                <td>h1_visibilidade_estado</td>
+                <td>Visibilidade do estado do sistema</td>
+                <td>usabilidade</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrado &#x27;[data-progress]&#x27; em modulos.html<br>• Encontrado &#x27;[data-progress]&#x27; em index.html<br>• Encontrado &#x27;.progress-bar&#x27; em index.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>h2_correspondencia_mundo_real</td>
+                <td>Correspondência entre sistema e mundo real</td>
+                <td>usabilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Termo &#x27;nível&#x27; encontrado em modulos.html<br>• Termo &#x27;ranking&#x27; encontrado em modulos.html<br>• Termo &#x27;missão&#x27; encontrado em index.html<br>• Termo &#x27;desafio&#x27; encontrado em index.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>h3_controle_liberdade</td>
+                <td>Controle e liberdade do usuário</td>
+                <td>usabilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrado &lt;button&gt; &#x27;Sair&#x27; em perfil.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>h4_consistencia_padroes</td>
+                <td>Consistência e padrões</td>
+                <td>usabilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Elementos de navegação encontrados</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>h5_prevencao_erros</td>
+                <td>Prevenção de erros</td>
+                <td>usabilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Campos com validação encontrados</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>h6_reconhecimento_vs_recordacao</td>
+                <td>Reconhecimento em vez de recordação</td>
+                <td>usabilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Elementos com rótulos visíveis encontrados</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>h7_flexibilidade_eficiencia</td>
+                <td>Flexibilidade e eficiência de uso</td>
+                <td>usabilidade</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• Nenhum elemento ([data-shortcut], .shortcut, [accesskey]) encontrado</td>
+                <td>• Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) para ações frequentes</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>h8_design_minimalista</td>
+                <td>Estética e design minimalista</td>
+                <td>usabilidade</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• 0 elementos com estilo inline encontrados</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>h9_ajuda_reconhecer_erros</td>
+                <td>Ajuda para reconhecer, diagnosticar e recuperar erros</td>
+                <td>usabilidade</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• Nenhum elemento (.error, .alert-error, [data-erro], [role=alert]) encontrado</td>
+                <td>• Exibir mensagens de erro em linguagem clara, com sugestão de correção, em elementos .error ou com role=&quot;alert&quot; para leitores de tela</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>h10_ajuda_documentacao</td>
+                <td>Ajuda e documentação</td>
+                <td>usabilidade</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• Nenhum elemento (.ajuda, .tutorial, .guide, .help, [data-tutorial]) encontrado</td>
+                <td>• Adicionar seção de ajuda, tutorial ou guia de uso (ex.: .ajuda, .tutorial, [data-tutorial])</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>a1_alternativas_texto</td>
+                <td>Alternativas de texto para imagens</td>
+                <td>acessibilidade</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Todas as imagens possuem atributo alt</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>b1_navegacao_teclado</td>
+                <td>Navegação por teclado</td>
+                <td>acessibilidade</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Todos os elementos interativos são focáveis por teclado</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>c1_idioma_pagina</td>
+                <td>Declaração de idioma da página</td>
+                <td>acessibilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Todas as páginas declaram o idioma</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>d1_landmarks_aria</td>
+                <td>Landmarks ARIA para tecnologias assistivas</td>
+                <td>acessibilidade</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Todas as páginas possuem landmarks ARIA</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>cd1_epic_meaning</td>
+                <td>Epic Meaning &amp; Calling</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Narrative elements suggesting higher purpose found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>cd2_development_accomplishment</td>
+                <td>Development &amp; Accomplishment</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Progress/achievement elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>cd3_empowerment_creativity</td>
+                <td>Empowerment of Creativity &amp; Feedback</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• No user creation or customization tools</td>
+                <td>• Add code editor, content builder, or customization tools</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>cd4_ownership_possession</td>
+                <td>Ownership &amp; Possession</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Profile/ownership elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>cd5_social_influence</td>
+                <td>Social Influence &amp; Relatedness</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Social features found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>cd6_scarcity_impatience</td>
+                <td>Scarcity &amp; Impatience</td>
+                <td>gamificacao</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Scarcity/time-limited elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>cd7_unpredictability</td>
+                <td>Unpredictability &amp; Curiosity</td>
+                <td>gamificacao</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• No unpredictable or curiosity-driven elements</td>
+                <td>• Add mystery boxes, random rewards, Easter eggs, or surprise mechanics</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>cd8_loss_avoidance</td>
+                <td>Loss &amp; Avoidance</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Streak/loss avoidance elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g1_clear_goals</td>
+                <td>Clear Goals</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Goal/objective elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g2_immediate_feedback</td>
+                <td>Immediate Feedback</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Feedback elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g3_visible_progress</td>
+                <td>Visible Progress</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Progress indicators found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g4_challenge_balance</td>
+                <td>Challenge-Skill Balance</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Difficulty options found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g5_personalization</td>
+                <td>Personalization</td>
+                <td>gamificacao</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Personalization options found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>g6_narrative_context</td>
+                <td>Narrative Context</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• No narrative or contextual framing</td>
+                <td>• Add story, characters, or contextual narrative for activities</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g7_social_features</td>
+                <td>Social Features</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Social features found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g8_reward_variety</td>
+                <td>Reward Variety</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• 3 types of rewards found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g9_autonomy_choice</td>
+                <td>Autonomy &amp; Choice</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Learning path choices found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g10_immediate_reward</td>
+                <td>Immediate Reward Delivery</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Immediate reward elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g11_level_progression</td>
+                <td>Level Progression System</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Level progression elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g12_achievement_badge</td>
+                <td>Achievement Badge System</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Badge/achievement elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g13_competitive_leaderboard</td>
+                <td>Competitive Leaderboard</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Leaderboard elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>g14_mastery_path</td>
+                <td>Mastery Path / Skill Tree</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• No skill tree or mastery progression</td>
+                <td>• Add skill trees, mastery paths, or visual skill progression maps</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g15_streak_maintenance</td>
+                <td>Streak Maintenance</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Streak/consecutive day elements found</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>e1_multiplos_engajamento</td>
+                <td>Múltiplos meios de engajamento</td>
+                <td>educacional</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• Poucas opções de engajamento identificadas</td>
+                <td>• Adicionar múltiplos caminhos de aprendizagem e desafios variados</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>e2_multiplos_representacao</td>
+                <td>Múltiplos meios de representação</td>
+                <td>educacional</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Imagens: sim<br>• Multimídia (áudio/vídeo): não<br>• Texto: sim</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>e3_multiplos_acao_expressao</td>
+                <td>Múltiplos meios de ação e expressão</td>
+                <td>educacional</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Elementos interativos encontrados</td>
+                <td>—</td>
+            </tr>
+            
+            </tbody>
+        </table>
+
+        <div class="recomendacoes">
+            <h3>📋 Recomendações de Melhoria</h3>
+            <ul>
+                <li>Adicionar seção de ajuda, tutorial ou guia de uso (ex.: .ajuda, .tutorial, [data-tutorial])</li><li>Add mystery boxes, random rewards, Easter eggs, or surprise mechanics</li><li>Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) para ações frequentes</li><li>Add code editor, content builder, or customization tools</li><li>Adicionar múltiplos caminhos de aprendizagem e desafios variados</li><li>Add skill trees, mastery paths, or visual skill progression maps</li><li>Add story, characters, or contextual narrative for activities</li><li>Exibir mensagens de erro em linguagem clara, com sugestão de correção, em elementos .error ou com role=&quot;alert&quot; para leitores de tela</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            Gerado pela ferramenta de avaliação heurística de gamificação - TCC UNINTER
+        </div>
+    </div>
+</body>
+</html>
