@@ -256,9 +256,20 @@ class LiteratureAnalyzer:
             "metadata": self.extract_study_info(html_content),
             "prisma_flow": self.parse_prisma_flow(html_content),
             "participants": self.extract_participant_data(html_content),
+            # Plain-text body for keyword search (heuristic matching);
+            # truncated to keep analyses lightweight
+            "full_text": self._extract_plain_text(html_content),
             "analysis_timestamp": datetime.now().isoformat(),
             "source": url_or_path,
         }
+
+    @staticmethod
+    def _extract_plain_text(html_content: str, max_chars: int = 5000) -> str:
+        """Extract searchable plain text from HTML, truncated to max_chars."""
+        if not html_content:
+            return ""
+        soup = BeautifulSoup(html_content, "html.parser")
+        return soup.get_text(separator=" ", strip=True)[:max_chars]
 
     def _fetch_web_content(self, url: str) -> str:
         """Fetch content from web URL. Returns empty string if unavailable."""
