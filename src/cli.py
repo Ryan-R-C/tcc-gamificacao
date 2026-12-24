@@ -1,10 +1,10 @@
-"""Interface de linha de comando para a ferramenta de avaliação heurística."""
+"""Command-line interface for the heuristic gamification evaluation tool."""
 
 import argparse
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from src.utils.scraper import PlatformScraper
 from src.analyzers.accessibility import AccessibilityAnalyzer
@@ -13,6 +13,30 @@ from src.analyzers.gamification import GamificationAnalyzer
 from src.analyzers.content import ContentAnalyzer
 from src.reporters.html_report import HTMLReporter, JSONReporter, MarkdownReporter
 from src.models.result import EvaluationReport, EvaluationResult
+
+SEVERITY_ORDER = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
+
+# Maps a category name to (analyzer class, status message).
+# avaliar() walks this dict, so its insertion order is the execution order,
+# whatever order (or repetition) the user gives in --categorias.
+CATEGORY_ANALYZERS: Dict[str, Tuple[type, str]] = {
+    "usabilidade": (
+        UsabilityAnalyzer,
+        "📐 Analisando heurísticas de usabilidade (Nielsen)...",
+    ),
+    "acessibilidade": (
+        AccessibilityAnalyzer,
+        "♿ Analisando heurísticas de acessibilidade (WCAG 2.1)...",
+    ),
+    "gamificacao": (
+        GamificationAnalyzer,
+        "🎮 Analisando heurísticas de gamificação...",
+    ),
+    "educacional": (
+        ContentAnalyzer,
+        "📚 Analisando heurísticas educacionais (UDL)...",
+    ),
+}
 
 
 def avaliar(
@@ -24,19 +48,22 @@ def avaliar(
     severidade_minima: Optional[str] = None,
     gerar_recomendacoes_texto: bool = False,
 ) -> EvaluationReport:
-    """Executa avaliação heurística completa de uma plataforma.
+    """Run a full heuristic evaluation of a gamified platform.
 
     Args:
-        plataforma: Caminho para os arquivos da plataforma.
-        config: Caminho para arquivo de configuração (heuristics.yaml).
-        output: Caminho do arquivo de saída.
-        formato: Formato do relatório (html, json, markdown).
-        categorias: Lista de categorias para avaliar (usabilidade, acessibilidade, gamificacao, educacional).
-        severidade_minima: Severidade mínima para incluir (baixa, media, alta, critico).
-        gerar_recomendacoes_texto: Se True, gera também arquivo de recomendações em texto.
+        plataforma: Path to the platform files.
+        config: Path to configuration file (heuristics.yaml).
+        output: Output file path.
+        formato: Report format (html, json, markdown).
+        categorias: Categories to evaluate (usabilidade, acessibilidade,
+            gamificacao, educacional).
+        severidade_minima: Minimum severity to include (baixa, media, alta,
+            critico).
+        gerar_recomendacoes_texto: If True, also generate a text file of
+            recommendations.
 
     Returns:
-        EvaluationReport: Relatório completo de avaliação.
+        EvaluationReport: Complete evaluation report.
     """
     print(f"🔍 Iniciando avaliação da plataforma: {plataforma}")
 
@@ -44,7 +71,9 @@ def avaliar(
     scraper = PlatformScraper(plataforma)
     resumo = scraper.summary()
     print(
-        f"📁 Arquivos encontrados: {resumo['total']} (HTML: {resumo['html_files']}, JS: {resumo['js_files']}, CSS: {resumo['css_files']}, JSON: {resumo['json_files']})"
+        f"📁 Arquivos encontrados: {resumo['total']} "
+        f"(HTML: {resumo['html_files']}, JS: {resumo['js_files']}, "
+        f"CSS: {resumo['css_files']}, JSON: {resumo['json_files']})"
     )
 
     html_files = scraper.get_all_html_files()
@@ -58,35 +87,20 @@ def avaliar(
 
     # 3. Executar analisadores
     resultados: List[EvaluationResult] = []
-
-    if "usabilidade" in categorias:
-        print("📐 Analisando heurísticas de usabilidade (Nielsen)...")
-        usability = UsabilityAnalyzer(scraper)
-        resultados.extend(usability.analyze_all(html_files))
-
-    if "acessibilidade" in categorias:
-        print("♿ Analisando heurísticas de acessibilidade (WCAG 2.1)...")
-        accessibility = AccessibilityAnalyzer(scraper)
-        resultados.extend(accessibility.analyze_all(html_files))
-
-    if "gamificacao" in categorias:
-        print("🎮 Analisando heurísticas de gamificação...")
-        gamification = GamificationAnalyzer(scraper)
-        resultados.extend(gamification.analyze_all(html_files))
-
-    if "educacional" in categorias:
-        print("📚 Analisando heurísticas educacionais (UDL)...")
-        content = ContentAnalyzer(scraper)
-        resultados.extend(content.analyze_all(html_files))
+    for cat, (analyzer_cls, msg) in CATEGORY_ANALYZERS.items():
+        if cat not in categorias:
+            continue
+        print(msg)
+        analyzer = analyzer_cls(scraper)
+        resultados.extend(analyzer.analyze_all(html_files))
 
     # 4. Filtrar por severidade mínima se especificado
     if severidade_minima:
-        ordem_severidade = {"baixa": 0, "media": 1, "alta": 2, "critico": 3}
-        min_level = ordem_severidade.get(severidade_minima.lower(), 0)
+        min_level = SEVERITY_ORDER.get(severidade_minima.lower(), 0)
         resultados = [
             r
             for r in resultados
-            if ordem_severidade.get(r.severidade.lower(), 0) >= min_level
+            if SEVERITY_ORDER.get(r.severidade.lower(), 0) >= min_level
         ]
 
     # 5. Calcular estatísticas
@@ -162,7 +176,7 @@ def avaliar(
 
 
 def main():
-    """Ponto de entrada da CLI."""
+    """CLI entry point."""
     parser = argparse.ArgumentParser(
         description="Ferramenta de Avaliação Heurística de Gamificação - TCC UNINTER"
     )
@@ -216,7 +230,7 @@ def main():
         "--output", default="recomendacoes.md", help="Caminho do arquivo de saída"
     )
 
-    # Comando: comparar
+    # Command: comparar
     comparar_parser = subparsers.add_parser(
         "comparar",
         help="Gerar planilha comparativa: literatura x avaliação automatizada",
@@ -277,27 +291,27 @@ def main():
 def comparar(
     relatorio_path: str, artigos: List[str], output: str = "comparativo.xlsx"
 ) -> str:
-    """Gera planilha comparativa entre literatura e avaliação automatizada.
+    """Generate the literature x automated evaluation comparison spreadsheet.
 
     Args:
-        relatorio_path: Caminho do relatório JSON gerado por 'avaliar'.
-        artigos: Arquivos ou diretórios com os HTMLs dos artigos da revisão.
-        output: Caminho da planilha .xlsx de saída.
+        relatorio_path: Path to the JSON report generated by 'avaliar'.
+        artigos: Files or directories with the review article HTML pages.
+        output: Destination .xlsx spreadsheet path.
 
     Returns:
-        Caminho do arquivo gerado.
+        The generated file path.
     """
     import json
 
     from src.analyzers.literature import LiteratureAnalyzer
     from src.reporters.comparison import ComparisonReporter
 
-    print(f"📊 Gerando comparativo: literatura x avaliação automatizada")
+    print("📊 Gerando comparativo: literatura x avaliação automatizada")
 
     with open(relatorio_path, "r", encoding="utf-8") as f:
         report_data = json.load(f)
 
-    # Coletar arquivos HTML dos artigos (arquivos individuais ou diretórios)
+    # Collect article HTML files (individual files or directories)
     html_paths: List[str] = []
     for item in artigos:
         path = Path(item)
@@ -313,7 +327,7 @@ def comparar(
             "⚠️  Nenhum artigo HTML fornecido — o comparativo terá apenas dados da avaliação."
         )
 
-    # Analisar artigos com o LiteratureAnalyzer
+    # Analyze articles with LiteratureAnalyzer
     analyzer = LiteratureAnalyzer()
     articles = []
     for html_path in html_paths:
@@ -322,7 +336,8 @@ def comparar(
             articles.append(analysis)
             titulo = analysis.get("metadata", {}).get("titulo", html_path)
             print(f"   📄 Artigo analisado: {titulo[:80]}")
-        except Exception as exc:
+        # Keep processing remaining articles even if one analysis fails
+        except Exception as exc:  # pylint: disable=broad-exception-caught
             print(f"⚠️  Falha ao analisar '{html_path}': {exc}")
 
     print(f"   Artigos carregados: {len(articles)}")
@@ -335,10 +350,12 @@ def comparar(
     summary = reporter.build_summary(rows)
     print(f"✅ Planilha comparativa salva em: {output}")
     print(
-        f"   Heurísticas com suporte na literatura: {summary['heuristicas_com_suporte_literatura']}/{summary['total_heuristicas']}"
+        f"   Heurísticas com suporte na literatura: "
+        f"{summary['heuristicas_com_suporte_literatura']}/{summary['total_heuristicas']}"
     )
     print(
-        f"   Lacunas prioritárias (suportadas e não cumpridas): {summary['lacunas_prioritarias']}"
+        f"   Lacunas prioritárias (suportadas e não cumpridas): "
+        f"{summary['lacunas_prioritarias']}"
     )
 
     return output

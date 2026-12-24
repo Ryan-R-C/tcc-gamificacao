@@ -5,7 +5,7 @@ heuristic evaluation of a platform against the gamification evidence found
 in the systematic literature review articles.
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from datetime import datetime
 
 from openpyxl import Workbook

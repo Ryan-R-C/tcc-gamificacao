@@ -2,7 +2,7 @@
 
 from typing import List, Dict, Optional
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 
 @dataclass
@@ -47,7 +47,7 @@ class EngagementMetrics:
         return groups
 
     def _group_by_session(self) -> Dict[str, List[SessionEvent]]:
-        """Group events into sessions (30-minute gap = new session)."""
+        """Group events into daily sessions (one session per user per day)."""
         sessions: Dict[str, List[SessionEvent]] = {}
         for event in self.events:
             session_key = f"{event.user_id}:{event.timestamp.strftime('%Y%m%d')}"
