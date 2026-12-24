@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pytest *)",
+      "Bash(python -m pytest *)",
+      "Bash(python -m src.cli *)",
+      "Bash(tcc-avaliar *)",
+      "Bash(pylint *)",
+      "Bash(mypy *)",
+      "Bash(black --check *)",
+      "Bash(black --version)",
+      "Bash(sha256sum *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show *)",
+      "Bash(git branch --show-current)",
+      "Bash(git fetch*)",
+      "Bash(git switch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "ask": [
+      "Bash(black src*)",
+      "Bash(black tests*)",
+      "Bash(black .*)",
+      "Bash(black ./*)",
+      "Bash(pip install *)",
+      "Bash(python -m pip install *)",
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *)",
+      "Bash(rm -rf *)",
+      "Bash(git reset --hard*)",
+      "Edit(/docs/heuristicas.md)",
+      "Edit(/docs/metodologia.md)",
+      "Edit(/docs/protocolo_prisma.md)",
+      "Edit(/docs/templates_extracao.md)",
+      "Edit(/src/config/heuristics.yaml)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "Bash(git push * HEAD:main)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_start.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
