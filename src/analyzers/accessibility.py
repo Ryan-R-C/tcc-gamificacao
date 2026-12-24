@@ -46,7 +46,11 @@ class AccessibilityAnalyzer:
                     imagens_sem_alt.append(str(file_path))
 
         cumprida = len(imagens_sem_alt) == 0
-        score = 1.0 if cumprida else max(0.0, 1.0 - (len(imagens_sem_alt) / max(total_imagens, 1)))
+        score = (
+            1.0
+            if cumprida
+            else max(0.0, 1.0 - (len(imagens_sem_alt) / max(total_imagens, 1)))
+        )
 
         return EvaluationResult(
             heuristica_id="a1_alternativas_texto",
@@ -54,13 +58,23 @@ class AccessibilityAnalyzer:
             categoria="acessibilidade",
             cumprida=cumprida,
             score=score,
-            evidencias=[f"{len(imagens_sem_alt)} imagens sem alt de {total_imagens} total"] if imagens_sem_alt else ["Todas as imagens possuem atributo alt"],
-            recomendacoes=["Adicionar atributo alt descritivo a todas as imagens"] if not cumprida else [],
+            evidencias=(
+                [f"{len(imagens_sem_alt)} imagens sem alt de {total_imagens} total"]
+                if imagens_sem_alt
+                else ["Todas as imagens possuem atributo alt"]
+            ),
+            recomendacoes=(
+                ["Adicionar atributo alt descritivo a todas as imagens"]
+                if not cumprida
+                else []
+            ),
             severidade="alta",
             wcag_criterio="1.1.1",
         )
 
-    def _check_keyboard_navigation(self, html_files: List) -> Optional[EvaluationResult]:
+    def _check_keyboard_navigation(
+        self, html_files: List
+    ) -> Optional[EvaluationResult]:
         """Verifica se elementos interativos são focáveis por teclado (WCAG 2.1.1)."""
         elementos_sem_foco = []
         total_interativos = 0
@@ -78,7 +92,11 @@ class AccessibilityAnalyzer:
                         elementos_sem_foco.append(str(file_path))
 
         cumprida = len(elementos_sem_foco) == 0
-        score = 1.0 if cumprida else max(0.0, 1.0 - (len(elementos_sem_foco) / max(total_interativos, 1)))
+        score = (
+            1.0
+            if cumprida
+            else max(0.0, 1.0 - (len(elementos_sem_foco) / max(total_interativos, 1)))
+        )
 
         return EvaluationResult(
             heuristica_id="b1_navegacao_teclado",
@@ -86,8 +104,16 @@ class AccessibilityAnalyzer:
             categoria="acessibilidade",
             cumprida=cumprida,
             score=score,
-            evidencias=[f"{len(elementos_sem_foco)} elementos com tabindex=-1 de {total_interativos}"] if elementos_sem_foco else ["Todos os elementos interativos são focáveis por teclado"],
-            recomendacoes=["Remover tabindex=-1 de elementos interativos"] if not cumprida else [],
+            evidencias=(
+                [
+                    f"{len(elementos_sem_foco)} elementos com tabindex=-1 de {total_interativos}"
+                ]
+                if elementos_sem_foco
+                else ["Todos os elementos interativos são focáveis por teclado"]
+            ),
+            recomendacoes=(
+                ["Remover tabindex=-1 de elementos interativos"] if not cumprida else []
+            ),
             severidade="alta",
             wcag_criterio="2.1.1",
         )
@@ -111,8 +137,14 @@ class AccessibilityAnalyzer:
             categoria="acessibilidade",
             cumprida=cumprida,
             score=score,
-            evidencias=[f"{len(paginas_sem_idioma)} páginas sem atributo lang"] if paginas_sem_idioma else ["Todas as páginas declaram o idioma"],
-            recomendacoes=["Adicionar atributo lang ao elemento html"] if not cumprida else [],
+            evidencias=(
+                [f"{len(paginas_sem_idioma)} páginas sem atributo lang"]
+                if paginas_sem_idioma
+                else ["Todas as páginas declaram o idioma"]
+            ),
+            recomendacoes=(
+                ["Adicionar atributo lang ao elemento html"] if not cumprida else []
+            ),
             severidade="media",
             wcag_criterio="3.1.1",
         )
@@ -121,7 +153,16 @@ class AccessibilityAnalyzer:
         """Verifica se existem landmarks ARIA (WCAG 4.1.2)."""
         paginas_sem_landmark = []
 
-        landmarks = ["header", "nav", "main", "aside", "footer", "role=banner", "role=navigation", "role=main"]
+        landmarks = [
+            "header",
+            "nav",
+            "main",
+            "aside",
+            "footer",
+            "role=banner",
+            "role=navigation",
+            "role=main",
+        ]
 
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
@@ -148,8 +189,18 @@ class AccessibilityAnalyzer:
             categoria="acessibilidade",
             cumprida=cumprida,
             score=score,
-            evidencias=[f"{len(paginas_sem_landmark)} páginas sem landmarks ARIA"] if paginas_sem_landmark else ["Todas as páginas possuem landmarks ARIA"],
-            recomendacoes=["Adicionar elementos semanticos (header, nav, main, footer) ou roles ARIA"] if not cumprida else [],
+            evidencias=(
+                [f"{len(paginas_sem_landmark)} páginas sem landmarks ARIA"]
+                if paginas_sem_landmark
+                else ["Todas as páginas possuem landmarks ARIA"]
+            ),
+            recomendacoes=(
+                [
+                    "Adicionar elementos semanticos (header, nav, main, footer) ou roles ARIA"
+                ]
+                if not cumprida
+                else []
+            ),
             severidade="media",
             wcag_criterio="4.1.2",
         )

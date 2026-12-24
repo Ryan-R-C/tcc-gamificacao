@@ -169,7 +169,9 @@ class TestValidators(unittest.TestCase):
         self.assertEqual(clean_text(texto), "Texto com espaços extras")
 
     def test_has_immediate_feedback_indicators(self):
-        self.assertTrue(has_immediate_feedback_indicators("Parabéns! Você ganhou 10 pontos"))
+        self.assertTrue(
+            has_immediate_feedback_indicators("Parabéns! Você ganhou 10 pontos")
+        )
         self.assertTrue(has_immediate_feedback_indicators("Erro: senha incorreta"))
         self.assertFalse(has_immediate_feedback_indicators("Bem-vindo à plataforma"))
 
@@ -198,6 +200,7 @@ class TestScraper(unittest.TestCase):
 
     def tearDown(self):
         import shutil
+
         shutil.rmtree(self.tempdir)
 
     def test_index_files(self):

@@ -1,0 +1,68 @@
+name: CI - TCC Gamificação
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:  # run on stacked PRs too (any base branch)
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies  # pytest and pytest-cov come from requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: |
+          pytest tests/ -v --cov=src --cov-report=xml
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}  # v4 needs it; without the secret the upload is skipped with an error in the log
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install linters  # pinned, so a new release does not turn the check red by itself
+        run: |
+          pip install "pylint==3.3.*" "black==26.5.1" "mypy==2.3.1"
+
+      # Errors only for now: style warnings would fail every PR until the
+      # code is cleaned up. The lint job does not install requirements.txt,
+      # hence import-error is disabled.
+      - name: Run pylint (errors)
+        run: |
+          pylint src/ --errors-only --disable=import-error
+
+      - name: Run black check
+        run: |
+          black --check src/ tests/
+
+      # mypy still reports errors in src/. The step shows as failed in the
+      # run but does not block the job; remove continue-on-error once it passes.
+      - name: Run mypy (not blocking yet)
+        continue-on-error: true
+        run: |
+          mypy src/ --ignore-missing-imports

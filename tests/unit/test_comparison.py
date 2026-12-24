@@ -49,7 +49,12 @@ ARTICLE_WITH_POINTS = {
         "outcomes": ["increase in intrinsic motivation"],
         "conclusao": "Points, badges and leaderboards increased student engagement",
     },
-    "prisma_flow": {"identification": 100, "screening": 50, "eligibility": 20, "included": 5},
+    "prisma_flow": {
+        "identification": 100,
+        "screening": 50,
+        "eligibility": 20,
+        "included": 5,
+    },
     "participants": {"total_participants": 150},
 }
 
@@ -60,7 +65,12 @@ ARTICLE_WITH_NARRATIVE = {
         "outcomes": ["improvement in knowledge retention"],
         "conclusao": "Narrative context and storytelling improved learning outcomes",
     },
-    "prisma_flow": {"identification": 80, "screening": 40, "eligibility": 15, "included": 4},
+    "prisma_flow": {
+        "identification": 80,
+        "screening": 40,
+        "eligibility": 15,
+        "included": 4,
+    },
     "participants": {"total_participants": 90},
 }
 
@@ -69,7 +79,9 @@ class TestMatching(unittest.TestCase):
     """Tests for heuristic-to-article matching."""
 
     def setUp(self):
-        self.reporter = ComparisonReporter(make_report([]), [ARTICLE_WITH_POINTS, ARTICLE_WITH_NARRATIVE])
+        self.reporter = ComparisonReporter(
+            make_report([]), [ARTICLE_WITH_POINTS, ARTICLE_WITH_NARRATIVE]
+        )
 
     def test_article_text_lowercased(self):
         text = self.reporter._article_text(ARTICLE_WITH_POINTS)
@@ -96,14 +108,20 @@ class TestComparisonRows(unittest.TestCase):
     """Tests for comparison row building and alignment status."""
 
     def setUp(self):
-        self.report_data = make_report([
-            make_result("g12_achievement_badge", "Achievement Badge System", False),
-            make_result("g13_competitive_leaderboard", "Competitive Leaderboard", True),
-            make_result("g6_narrative_context", "Narrative Context", False),
-            make_result("g15_streak_maintenance", "Streak Maintenance", True),
-        ])
+        self.report_data = make_report(
+            [
+                make_result("g12_achievement_badge", "Achievement Badge System", False),
+                make_result(
+                    "g13_competitive_leaderboard", "Competitive Leaderboard", True
+                ),
+                make_result("g6_narrative_context", "Narrative Context", False),
+                make_result("g15_streak_maintenance", "Streak Maintenance", True),
+            ]
+        )
         self.articles = [ARTICLE_WITH_POINTS, ARTICLE_WITH_NARRATIVE]
-        self.rows = ComparisonReporter(self.report_data, self.articles).build_comparison_rows()
+        self.rows = ComparisonReporter(
+            self.report_data, self.articles
+        ).build_comparison_rows()
 
     def _row_for(self, heuristic_id):
         return next(r for r in self.rows if r["heuristica_id"] == heuristic_id)
@@ -124,8 +142,12 @@ class TestComparisonRows(unittest.TestCase):
         self.assertEqual(row["status_alinhamento"], STATUS_MET_NO_SUPPORT)
         self.assertEqual(row["prioridade"], PRIORITY_LOW)
         # a not-met heuristic without support gets MEDIUM
-        empty_report = make_report([make_result("g6_narrative_context", "Narrative Context", False)])
-        rows = ComparisonReporter(empty_report, [ARTICLE_WITH_POINTS]).build_comparison_rows()
+        empty_report = make_report(
+            [make_result("g6_narrative_context", "Narrative Context", False)]
+        )
+        rows = ComparisonReporter(
+            empty_report, [ARTICLE_WITH_POINTS]
+        ).build_comparison_rows()
         self.assertEqual(rows[0]["status_alinhamento"], STATUS_NOT_MET_NO_SUPPORT)
         self.assertEqual(rows[0]["prioridade"], PRIORITY_MEDIUM)
 
@@ -142,12 +164,18 @@ class TestSummaryAndRecommendations(unittest.TestCase):
     """Tests for summary statistics and prioritized recommendations."""
 
     def setUp(self):
-        report_data = make_report([
-            make_result("g12_achievement_badge", "Achievement Badge System", False),
-            make_result("g13_competitive_leaderboard", "Competitive Leaderboard", True),
-            make_result("g6_narrative_context", "Narrative Context", False),
-        ])
-        self.reporter = ComparisonReporter(report_data, [ARTICLE_WITH_POINTS, ARTICLE_WITH_NARRATIVE])
+        report_data = make_report(
+            [
+                make_result("g12_achievement_badge", "Achievement Badge System", False),
+                make_result(
+                    "g13_competitive_leaderboard", "Competitive Leaderboard", True
+                ),
+                make_result("g6_narrative_context", "Narrative Context", False),
+            ]
+        )
+        self.reporter = ComparisonReporter(
+            report_data, [ARTICLE_WITH_POINTS, ARTICLE_WITH_NARRATIVE]
+        )
         self.rows = self.reporter.build_comparison_rows()
 
     def test_summary_counts(self):
@@ -174,10 +202,14 @@ class TestXlsxGeneration(unittest.TestCase):
     """Tests for workbook generation."""
 
     def setUp(self):
-        report_data = make_report([
-            make_result("g12_achievement_badge", "Achievement Badge System", False),
-            make_result("g13_competitive_leaderboard", "Competitive Leaderboard", True),
-        ])
+        report_data = make_report(
+            [
+                make_result("g12_achievement_badge", "Achievement Badge System", False),
+                make_result(
+                    "g13_competitive_leaderboard", "Competitive Leaderboard", True
+                ),
+            ]
+        )
         self.reporter = ComparisonReporter(report_data, [ARTICLE_WITH_POINTS])
         self.tmpdir = tempfile.mkdtemp()
         self.output = os.path.join(self.tmpdir, "comparativo.xlsx")
@@ -186,13 +218,19 @@ class TestXlsxGeneration(unittest.TestCase):
         path = self.reporter.generate(self.output)
         self.assertTrue(os.path.exists(path))
         wb = load_workbook(path)
-        self.assertEqual(wb.sheetnames, ["Resumo", "Comparativo Heuristicas", "Artigos", "Recomendacoes"])
+        self.assertEqual(
+            wb.sheetnames,
+            ["Resumo", "Comparativo Heuristicas", "Artigos", "Recomendacoes"],
+        )
 
     def test_summary_sheet_contains_platform_and_score(self):
         self.reporter.generate(self.output)
         wb = load_workbook(self.output)
         ws = wb["Resumo"]
-        values = {ws.cell(row=r, column=1).value: ws.cell(row=r, column=2).value for r in range(3, 14)}
+        values = {
+            ws.cell(row=r, column=1).value: ws.cell(row=r, column=2).value
+            for r in range(3, 14)
+        }
         self.assertEqual(values["Plataforma"], "Plataforma Teste")
         self.assertEqual(values["Score geral (%)"], 75.0)
         self.assertEqual(values["Total de artigos analisados"], 1)
