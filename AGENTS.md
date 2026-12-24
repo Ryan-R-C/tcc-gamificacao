@@ -9,11 +9,12 @@ Goal: undergraduate thesis (TCC) for UNINTER. A PRISMA systematic literature rev
 - `docs/heuristicas.md`, `docs/metodologia.md`, `docs/protocolo_prisma.md`, `docs/templates_extracao.md`: the thesis plan and the source of truth for scope. Written in Portuguese.
 - `docs/STATUS.md`: today's state and next steps, at most 30 lines. Read it before any task.
 - `src/cli.py`: subcommands `avaliar` and `recomendar`. Run as `python -m src.cli` or `tcc-avaliar` (entry point in `setup.py`).
-- `src/analyzers/`: `usability.py` (H1, H4, H5, H6, H8), `accessibility.py` (A1, B1, C1, D1), `gamification.py` (G1, G2, G3, G7, G10), `content.py` (E1–E3). 17 checks in total.
-- `src/reporters/`: `html_report.py` (HTML, JSON and Markdown reporters) and `recommendations.py`.
+- `src/analyzers/`: `usability.py` (H1–H10), `accessibility.py` (A1, B1, C1, D1), `gamification.py` (G1–G10 as in `heuristics.yaml`, plus Octalysis cd1–cd8 and old g11–g15), `content.py` (E1–E3). 40 checks in total.
+- `src/reporters/`: `html_report.py` (HTML, JSON, Markdown and CSV reporters), `recommendations.py` and `comparison.py`.
+- `src/metrics/scorecard.py`: the weighted scorecard of `docs/metodologia.md` §8.
 - `src/models/`: `heuristic.py` and `result.py` (dataclasses for results and the report).
 - `src/utils/scraper.py` (reads the platform files with BeautifulSoup and `html.parser`) and `src/utils/validators.py`.
-- `src/config/heuristics.yaml`: heuristic catalogue. No code reads it yet, and `avaliar --config` is accepted but ignored.
+- `src/config/heuristics.yaml`: heuristic catalogue, loaded by `src/config/loader.py` when `avaliar --config` is given (severity and name).
 - `src/config/search_strings.json` and `data/templates/extracao_prisma.csv`: the PRISMA review, done by hand.
 - `exemplo_plataforma/`: sample platform the analyzers are tested against.
 - `tests/unit/test_models.py` (17 tests) and `tests/integration/test_avaliacao.py` (4 tests): written with `unittest`, run by pytest.
@@ -50,9 +51,7 @@ mypy src/ --ignore-missing-imports
 
 Traps:
 
-- **`--categorias` default.** Without `--categorias`, `avaliar` skips `educacional` (UDL): the argparse default lists only `usabilidade acessibilidade gamificacao` (14 checks), while the `avaliar()` function defaults to all four (17 checks). Pass all four categories when you need the full evaluation.
 - **Outputs.** Always pass `--output` outside the repository (`/tmp/...`). The defaults write `relatorio.html` or `recomendacoes.md` into the current folder, and those files are not ignored by git.
-- **README.** `avaliar --heuristicas ...` from the README fails with `unrecognized arguments` (exit 2). Use the commands above.
 
 State of `main` on 2026-12-19: 21 tests pass; `pylint --errors-only` is clean; `black --check src/ tests/` would reformat 21 files; `mypy` reports 3 errors (`src/cli.py` and `src/reporters/html_report.py`). The `black` in `requirements.txt` is unpinned: format only with black 26.5.1.
 
@@ -91,7 +90,6 @@ State of `main` on 2026-12-19: 21 tests pass; `pylint --errors-only` is clean; `
 
 ## Known gaps
 
-- The README tells users to run `avaliar --heuristicas ...` (rejected by the CLI) and shows `.github/workflows/ci.yml`, which is not on `main` yet (it comes with PR #4).
-- `heuristics.yaml` is not loaded by any code and `--config` does nothing.
 - `requirements.txt` installs packages `src/` never imports (selenium, playwright, pandas, numpy, matplotlib, seaborn and others).
-- The argparse default of `--categorias` omits `educacional` (see Traps).
+- Accessibility covers only A1, B1, C1 and D1 of A1–D2.
+- Octalysis cd1–cd8 and the old g11–g15 checks are not in `docs/heuristicas.md`; keeping them is an owner decision.

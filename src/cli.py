@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from src.config.loader import carregar_heuristicas
 from src.utils.scraper import PlatformScraper
 from src.analyzers.accessibility import AccessibilityAnalyzer
 from src.analyzers.usability import UsabilityAnalyzer
@@ -100,6 +101,24 @@ def avaliar(
         print(msg)
         analyzer = analyzer_cls(scraper)
         resultados.extend(analyzer.analyze_all(html_files))
+
+    # 3b. Apply severity and name from heuristics.yaml, when given
+    if config:
+        heuristicas = carregar_heuristicas(config)
+        print(f"⚙️  Configuração carregada: {config} ({len(heuristicas)} heurísticas)")
+        sem_config = []
+        for r in resultados:
+            h = heuristicas.get(r.heuristica_id)
+            if h is None:
+                sem_config.append(r.heuristica_id)
+                continue
+            r.severidade = h.severidade
+            r.heuristica_nome = h.nome
+        if sem_config:
+            print(
+                f"⚠️  {len(sem_config)} heurística(s) sem entrada em {config} "
+                f"(severidade padrão mantida): {', '.join(sem_config)}"
+            )
 
     # 4. Filtrar por severidade mínima se especificado
     if severidade_minima:
@@ -222,7 +241,7 @@ def main():
         "--categorias",
         nargs="+",
         choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
-        default=["usabilidade", "acessibilidade", "gamificacao"],
+        default=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
         help="Categorias para avaliar",
     )
     avaliar_parser.add_argument(

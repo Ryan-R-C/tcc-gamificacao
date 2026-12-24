@@ -72,9 +72,20 @@ pip install -r requirements.txt
 ```bash
 python -m src.cli avaliar \
     --plataforma ./caminho/para/plataforma \
-    --heuristicas src/config/heuristics.yaml \
+    --config src/config/heuristics.yaml \
+    --formato html \
     --output ./relatorio_avaliacao.html
 ```
+
+`--formato` aceita `html`, `json`, `markdown` ou `csv`. Com `--config`, a severidade e o nome de cada heurística vêm do YAML; IDs ausentes do arquivo são listados em um aviso e mantêm a severidade padrão do analisador.
+
+### Exemplo de relatório
+
+`docs/exemplo/relatorio_exemplo.html` é o relatório gerado para a plataforma de exemplo (`exemplo_plataforma/`), e `docs/exemplo/relatorio_exemplo.png` é um print dele:
+
+![Relatório de exemplo](docs/exemplo/relatorio_exemplo.png)
+
+Para gerar de novo: `python -m src.cli avaliar --plataforma exemplo_plataforma --output docs/exemplo/relatorio_exemplo.html`
 
 ### 3. Revisão Sistemática (PRISMA)
 

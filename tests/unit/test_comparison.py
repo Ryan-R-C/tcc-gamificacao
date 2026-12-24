@@ -97,7 +97,7 @@ class TestMatching(unittest.TestCase):
 
     def test_narrative_article_matches_narrative_heuristic(self):
         matches = self.reporter.match_heuristics_to_articles()
-        self.assertIn(1, matches["g6_narrative_context"])
+        self.assertIn(1, matches["g5_narrativa_coerente"])
 
     def test_unrelated_heuristic_has_no_matches(self):
         matches = self.reporter.match_heuristics_to_articles()
@@ -114,7 +114,7 @@ class TestComparisonRows(unittest.TestCase):
                 make_result(
                     "g13_competitive_leaderboard", "Competitive Leaderboard", True
                 ),
-                make_result("g6_narrative_context", "Narrative Context", False),
+                make_result("g5_narrativa_coerente", "Narrativa coerente", False),
                 make_result("g15_streak_maintenance", "Streak Maintenance", True),
             ]
         )
@@ -143,7 +143,7 @@ class TestComparisonRows(unittest.TestCase):
         self.assertEqual(row["prioridade"], PRIORITY_LOW)
         # a not-met heuristic without support gets MEDIUM
         empty_report = make_report(
-            [make_result("g6_narrative_context", "Narrative Context", False)]
+            [make_result("g5_narrativa_coerente", "Narrativa coerente", False)]
         )
         rows = ComparisonReporter(
             empty_report, [ARTICLE_WITH_POINTS]
@@ -170,7 +170,7 @@ class TestSummaryAndRecommendations(unittest.TestCase):
                 make_result(
                     "g13_competitive_leaderboard", "Competitive Leaderboard", True
                 ),
-                make_result("g6_narrative_context", "Narrative Context", False),
+                make_result("g5_narrativa_coerente", "Narrativa coerente", False),
             ]
         )
         self.reporter = ComparisonReporter(
