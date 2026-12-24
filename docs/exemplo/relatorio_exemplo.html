@@ -36,19 +36,19 @@
     <div class="container">
         <div class="header">
             <h1>📊 Relatório de Avaliação Heurística</h1>
-            <p>Plataforma: exemplo_plataforma | Data: 2026-12-24 16:06:44</p>
+            <p>Plataforma: exemplo_plataforma | Data: 2026-12-24 16:20:17</p>
         </div>
 
         <div class="stats">
             <div class="stat-card">
                 <h3>Score Geral</h3>
-                <div class="valor">80.0%</div>
+                <div class="valor">77.5%</div>
                 <div class="label">Conformidade total</div>
             </div>
             <div class="stat-card">
                 <h3>Heurísticas Cumpridas</h3>
-                <div class="valor">32/40</div>
-                <div class="label">80% de conformidade</div>
+                <div class="valor">31/40</div>
+                <div class="label">78% de conformidade</div>
             </div>
             <div class="stat-card">
                 <h3>Classificação</h3>
@@ -61,9 +61,9 @@
             <h3>🎯 Scorecard</h3>
             <table>
                 <thead><tr><th>Critério</th><th>Peso</th><th>Score</th></tr></thead>
-                <tbody><tr><td>Conformidade geral</td><td>40%</td><td>80.0%</td></tr><tr><td>Gravidade</td><td>30%</td><td>83.9%</td></tr><tr><td>Cobertura de gamificação</td><td>20%</td><td>82.6%</td></tr><tr><td>Acessibilidade</td><td>10%</td><td>100.0%</td></tr></tbody>
+                <tbody><tr><td>Conformidade geral</td><td>40%</td><td>77.5%</td></tr><tr><td>Gravidade</td><td>30%</td><td>81.2%</td></tr><tr><td>Cobertura de gamificação</td><td>20%</td><td>78.3%</td></tr><tr><td>Acessibilidade</td><td>10%</td><td>100.0%</td></tr></tbody>
             </table>
-            <p><strong>Score final:</strong> 83.7% (Bom)</p>
+            <p><strong>Score final:</strong> 81.0% (Bom)</p>
         </div>
 
         <table>
@@ -236,6 +236,116 @@
             </tr>
             
             <tr class="sucesso">
+                <td>g1_clareza_objetivos</td>
+                <td>Clareza de objetivos</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrada classe/id contendo &#x27;mission&#x27; em index.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g2_feedback_imediato</td>
+                <td>Feedback imediato</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrada classe/id contendo &#x27;feedback&#x27; em index.html<br>• Encontrada classe/id contendo &#x27;toast&#x27; em index.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g3_progressao_visivel</td>
+                <td>Progressão visível</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrado &#x27;[data-progress]&#x27; em modulos.html<br>• Encontrada classe/id contendo &#x27;progress&#x27; em modulos.html<br>• Encontrado &#x27;.progress-bar&#x27; em index.html<br>• Encontrado &#x27;.badge&#x27; em index.html<br>• Encontrado &#x27;[data-progress]&#x27; em index.html<br>• Encontrada classe/id contendo &#x27;progress&#x27; em index.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g4_reforco_positivo</td>
+                <td>Reforço positivo</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrada classe/id contendo &#x27;conquista&#x27; em perfil.html<br>• Encontrado &#x27;.conquista&#x27; em index.html<br>• Encontrada classe/id contendo &#x27;conquista&#x27; em index.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>g5_narrativa_coerente</td>
+                <td>Narrativa coerente</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• Nenhum elemento (.historia, .narrativa, .enredo, .lore) encontrado</td>
+                <td>• Criar uma narrativa (história, personagens, capítulos) que dê sentido às atividades e mecânicas (ex.: .historia, .narrativa)</td>
+            </tr>
+            
+            <tr class="falha">
+                <td>g6_clareza_mecanicas</td>
+                <td>Clareza de mecânicas</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>0%</td>
+                <td>✗ Não Cumprida</td>
+                <td>• Nenhum elemento (.regras, .como-jogar, .tutorial, [data-regras]) encontrado</td>
+                <td>• Explicar as regras do jogo (como ganhar pontos, subir de nível e desbloquear conteúdo) em uma seção &#x27;Como jogar&#x27; ou tutorial (ex.: .regras, .como-jogar, [data-regras])</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g7_equilibrio_desafio</td>
+                <td>Equilíbrio de desafio</td>
+                <td>gamificacao</td>
+                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Termos encontrados em modulos.html: iniciante, intermediário, avançado, nivel, dificuldade<br>• Termos encontrados em perfil.html: iniciante, nivel<br>• Termos encontrados em index.html: iniciante, nivel<br>• Termos encontrados em ranking.html: iniciante, avançado, nivel</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g8_autonomia_usuario</td>
+                <td>Autonomia do usuário</td>
+                <td>gamificacao</td>
+                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrada classe/id contendo &#x27;path&#x27; em modulos.html<br>• Encontrada classe/id contendo &#x27;option&#x27; em modulos.html<br>• Encontrada classe/id contendo &#x27;elective&#x27; em modulos.html<br>• Encontrada classe/id contendo &#x27;learning-path&#x27; em modulos.html<br>• Encontrada classe/id contendo &#x27;option&#x27; em perfil.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g9_elementos_sociais</td>
+                <td>Elementos sociais</td>
+                <td>gamificacao</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrado &#x27;.leaderboard&#x27; em index.html<br>• Encontrada classe/id contendo &#x27;leaderboard&#x27; em index.html<br>• Encontrada classe/id contendo &#x27;ranking&#x27; em ranking.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
+                <td>g10_personalizacao</td>
+                <td>Personalização</td>
+                <td>gamificacao</td>
+                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
+                <td>100%</td>
+                <td>✓ Cumprida</td>
+                <td>• Encontrada classe/id contendo &#x27;avatar&#x27; em perfil.html<br>• Encontrada classe/id contendo &#x27;theme&#x27; em perfil.html</td>
+                <td>—</td>
+            </tr>
+            
+            <tr class="sucesso">
                 <td>cd1_epic_meaning</td>
                 <td>Epic Meaning &amp; Calling</td>
                 <td>gamificacao</td>
@@ -320,116 +430,6 @@
                 <td>100%</td>
                 <td>✓ Cumprida</td>
                 <td>• Streak/loss avoidance elements found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g1_clear_goals</td>
-                <td>Clear Goals</td>
-                <td>gamificacao</td>
-                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Goal/objective elements found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g2_immediate_feedback</td>
-                <td>Immediate Feedback</td>
-                <td>gamificacao</td>
-                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Feedback elements found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g3_visible_progress</td>
-                <td>Visible Progress</td>
-                <td>gamificacao</td>
-                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Progress indicators found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g4_challenge_balance</td>
-                <td>Challenge-Skill Balance</td>
-                <td>gamificacao</td>
-                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Difficulty options found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g5_personalization</td>
-                <td>Personalization</td>
-                <td>gamificacao</td>
-                <td><span style="color: #28a745; font-weight: bold">BAIXA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Personalization options found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="falha">
-                <td>g6_narrative_context</td>
-                <td>Narrative Context</td>
-                <td>gamificacao</td>
-                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
-                <td>0%</td>
-                <td>✗ Não Cumprida</td>
-                <td>• No narrative or contextual framing</td>
-                <td>• Add story, characters, or contextual narrative for activities</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g7_social_features</td>
-                <td>Social Features</td>
-                <td>gamificacao</td>
-                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Social features found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g8_reward_variety</td>
-                <td>Reward Variety</td>
-                <td>gamificacao</td>
-                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• 3 types of rewards found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g9_autonomy_choice</td>
-                <td>Autonomy &amp; Choice</td>
-                <td>gamificacao</td>
-                <td><span style="color: #ffc107; font-weight: bold">MEDIA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Learning path choices found</td>
-                <td>—</td>
-            </tr>
-            
-            <tr class="sucesso">
-                <td>g10_immediate_reward</td>
-                <td>Immediate Reward Delivery</td>
-                <td>gamificacao</td>
-                <td><span style="color: #fd7e14; font-weight: bold">ALTA</span></td>
-                <td>100%</td>
-                <td>✓ Cumprida</td>
-                <td>• Immediate reward elements found</td>
                 <td>—</td>
             </tr>
             
@@ -527,7 +527,7 @@
         <div class="recomendacoes">
             <h3>📋 Recomendações de Melhoria</h3>
             <ul>
-                <li>Adicionar seção de ajuda, tutorial ou guia de uso (ex.: .ajuda, .tutorial, [data-tutorial])</li><li>Add mystery boxes, random rewards, Easter eggs, or surprise mechanics</li><li>Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) para ações frequentes</li><li>Add code editor, content builder, or customization tools</li><li>Adicionar múltiplos caminhos de aprendizagem e desafios variados</li><li>Add skill trees, mastery paths, or visual skill progression maps</li><li>Add story, characters, or contextual narrative for activities</li><li>Exibir mensagens de erro em linguagem clara, com sugestão de correção, em elementos .error ou com role=&quot;alert&quot; para leitores de tela</li>
+                <li>Adicionar seção de ajuda, tutorial ou guia de uso (ex.: .ajuda, .tutorial, [data-tutorial])</li><li>Add mystery boxes, random rewards, Easter eggs, or surprise mechanics</li><li>Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) para ações frequentes</li><li>Explicar as regras do jogo (como ganhar pontos, subir de nível e desbloquear conteúdo) em uma seção &#x27;Como jogar&#x27; ou tutorial (ex.: .regras, .como-jogar, [data-regras])</li><li>Add code editor, content builder, or customization tools</li><li>Add skill trees, mastery paths, or visual skill progression maps</li><li>Adicionar múltiplos caminhos de aprendizagem e desafios variados</li><li>Criar uma narrativa (história, personagens, capítulos) que dê sentido às atividades e mecânicas (ex.: .historia, .narrativa)</li><li>Exibir mensagens de erro em linguagem clara, com sugestão de correção, em elementos .error ou com role=&quot;alert&quot; para leitores de tela</li>
             </ul>
         </div>
 
