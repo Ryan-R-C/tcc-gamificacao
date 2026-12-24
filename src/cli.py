@@ -241,7 +241,7 @@ def main():
         "--categorias",
         nargs="+",
         choices=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
-        default=["usabilidade", "acessibilidade", "gamificacao"],
+        default=["usabilidade", "acessibilidade", "gamificacao", "educacional"],
         help="Categorias para avaliar",
     )
     avaliar_parser.add_argument(

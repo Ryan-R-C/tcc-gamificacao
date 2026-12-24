@@ -6,7 +6,9 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
+from src import cli
 from src.cli import avaliar
 
 HTML = """<!DOCTYPE html>
@@ -65,6 +67,19 @@ class TestAvaliarCategorias(unittest.TestCase):
         )
         self.assertNotIn("Analyzing", saida)
         self.assertEqual(saida.count("Analisando heurísticas"), 4)
+
+
+class TestMainDefaults(unittest.TestCase):
+    """Defaults of the avaliar subcommand."""
+
+    def test_default_categories_include_educacional(self):
+        argv = ["tcc", "avaliar", "--plataforma", "x"]
+        with mock.patch("sys.argv", argv), mock.patch.object(cli, "avaliar") as fake:
+            cli.main()
+        self.assertEqual(
+            fake.call_args.kwargs["categorias"],
+            ["usabilidade", "acessibilidade", "gamificacao", "educacional"],
+        )
 
 
 if __name__ == "__main__":
