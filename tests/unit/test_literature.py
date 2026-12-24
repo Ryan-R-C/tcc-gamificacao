@@ -5,7 +5,6 @@ from unittest.mock import patch
 
 from src.analyzers.literature import LiteratureAnalyzer
 
-
 PRISMA_ARTICLE_HTML = """
 <!DOCTYPE html>
 <html lang="en">
@@ -59,7 +58,9 @@ class TestLiteratureAnalyzer(unittest.TestCase):
         self.assertEqual(info["ano"], 2021)
 
     def test_year_from_citation_date_meta(self):
-        html = '<meta name="citation_date" content="2019"><p>2005 records identified.</p>'
+        html = (
+            '<meta name="citation_date" content="2019"><p>2005 records identified.</p>'
+        )
         info = self.analyzer.extract_study_info(html)
         self.assertEqual(info["ano"], 2019)
 
@@ -122,8 +123,10 @@ class TestLiteratureAnalyzer(unittest.TestCase):
         self.assertEqual(data["control_group"], 58)
 
     def test_participant_counts_with_thousands_separator(self):
-        html = ("<p>1,200 participants were randomized: 610 in the intervention group "
-                "and 590 in the control group.</p>")
+        html = (
+            "<p>1,200 participants were randomized: 610 in the intervention group "
+            "and 590 in the control group.</p>"
+        )
         data = self.analyzer.extract_participant_data(html)
         self.assertEqual(data["total_participants"], 1200)
         self.assertEqual(data["intervention_group"], 610)
@@ -146,7 +149,10 @@ class TestLiteratureAnalyzer(unittest.TestCase):
     def test_analyze_article_local_file(self):
         import tempfile
         import os
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".html", delete=False, encoding="utf-8") as f:
+
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".html", delete=False, encoding="utf-8"
+        ) as f:
             f.write(PRISMA_ARTICLE_HTML)
             path = f.name
         try:
@@ -166,8 +172,9 @@ class TestLiteratureAnalyzer(unittest.TestCase):
             fetch.assert_not_called()
 
     def test_analyze_article_fetches_only_http_urls(self):
-        with patch.object(self.analyzer, "_fetch_web_content",
-                          return_value=PRISMA_ARTICLE_HTML) as fetch:
+        with patch.object(
+            self.analyzer, "_fetch_web_content", return_value=PRISMA_ARTICLE_HTML
+        ) as fetch:
             result = self.analyzer.analyze_article("https://example.org/artigo")
         fetch.assert_called_once_with("https://example.org/artigo")
         self.assertEqual(result["prisma_flow"]["included"], 120)

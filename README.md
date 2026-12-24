@@ -1,5 +1,7 @@
 # Avaliação Heurística e Revisão Sistemática de Estratégias de Gamificação em Plataformas de Ensino de Computação
 
+![Visão geral do TCC: a revisão sistemática (PRISMA) e a ferramenta de avaliação heurística, que analisa os arquivos da plataforma e gera um relatório HTML com score, heurísticas cumpridas e classificação](docs/assets/cover.png)
+
 Trabalho de Conclusão de Curso (TCC) - UNINTER / Escola Superior Politécnica
 
 ---
