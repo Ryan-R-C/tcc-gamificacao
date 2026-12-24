@@ -16,6 +16,7 @@ setup(
     long_description=long_description,
     long_description_content_type="text/markdown",
     packages=find_packages(),
+    package_data={"src.config": ["*.yaml", "*.json"]},
     python_requires=">=3.10",
     install_requires=requirements,
     entry_points={
