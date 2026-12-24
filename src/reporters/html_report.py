@@ -43,8 +43,14 @@ class HTMLReporter(BaseReporter):
             cor = cores_severidade.get(r.severidade, "#6c757d")
             status_classe = "sucesso" if r.cumprida else "falha"
             status_texto = "✓ Cumprida" if r.cumprida else "✗ Não Cumprida"
-            evidencias = "<br>".join([f"• {e}" for e in r.evidencias]) if r.evidencias else "—"
-            recomendacoes = "<br>".join([f"• {rec}" for rec in r.recomendacoes]) if r.recomendacoes else "—"
+            evidencias = (
+                "<br>".join([f"• {e}" for e in r.evidencias]) if r.evidencias else "—"
+            )
+            recomendacoes = (
+                "<br>".join([f"• {rec}" for rec in r.recomendacoes])
+                if r.recomendacoes
+                else "—"
+            )
 
             linhas_resultados += f"""
             <tr class="{status_classe}">
@@ -182,13 +188,17 @@ class MarkdownReporter(BaseReporter):
 
         for r in report.resultados:
             status = "✓" if r.cumprida else "✗"
-            lines.append(f"| {r.heuristica_id} | {r.heuristica_nome} | {r.categoria} | {r.severidade} | {r.score*100:.0f}% | {status} |")
+            lines.append(
+                f"| {r.heuristica_id} | {r.heuristica_nome} | {r.categoria} | {r.severidade} | {r.score*100:.0f}% | {status} |"
+            )
 
-        lines.extend([
-            f"",
-            f"## Recomendações",
-            f"",
-        ])
+        lines.extend(
+            [
+                f"",
+                f"## Recomendações",
+                f"",
+            ]
+        )
 
         for rec in report.recomendacoes:
             lines.append(f"- {rec}")

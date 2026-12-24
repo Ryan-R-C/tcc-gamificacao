@@ -1,10 +1,18 @@
 """PRISMA systematic review article analyzer for extracting study data."""
 
 import re
-
-from typing import Dict, Any
-from bs4 import BeautifulSoup
 from datetime import datetime
+from typing import Any, Dict
+
+from bs4 import BeautifulSoup
+
+# A count, with or without thousands separators ("1,234", "1.234", "1234").
+COUNT = r"(\d{1,3}(?:[.,]\d{3})+|\d+)"
+
+
+def _to_int(count: str) -> int:
+    """Turn a COUNT match into an int, dropping thousands separators."""
+    return int(count.replace(",", "").replace(".", ""))
 
 
 class LiteratureAnalyzer:
@@ -37,10 +45,20 @@ class LiteratureAnalyzer:
                 info["titulo"] = element.get_text(strip=True)[:200]
                 break
 
-        # Extract year
-        year_match = re.search(r"(19|20)\d{2}", text)
-        if year_match:
-            info["ano"] = int(year_match.group())
+        # Extract year: citation meta tags first, since the first 19xx/20xx
+        # of the body text can be a count ("1999 records") or a grant number
+        for name in ("citation_publication_date", "citation_date"):
+            meta = soup.find("meta", attrs={"name": name})
+            meta_year = re.search(
+                r"\b(?:19|20)\d{2}\b", (meta.get("content") or "") if meta else ""
+            )
+            if meta_year:
+                info["ano"] = int(meta_year.group())
+                break
+        else:
+            year_match = re.search(r"\b(?:19|20)\d{2}\b", text)
+            if year_match:
+                info["ano"] = int(year_match.group())
 
         # Extract journal
         journal_selectors = [
@@ -133,25 +151,25 @@ class LiteratureAnalyzer:
         }
 
         # Look for PRISMA flow numbers
-
         # Pattern: "Identification n records", "Screening n records", etc.
         patterns = {
-            "identification": r"(\d+)\s+records?\s+identified",
-            "screening": r"(\d+)\s+records?\s+screened",
-            "eligibility": r"(\d+)\s+(?:full-text\s+)?(?:records?|articles?)\s+assessed for eligibility",
-            "included": r"(\d+)\s+studies?\s+included",
+            "identification": COUNT + r"\s+records?\s+identified",
+            "screening": COUNT + r"\s+records?\s+screened",
+            "eligibility": COUNT
+            + r"\s+(?:full-text\s+)?(?:records?|articles?)\s+assessed for eligibility",
+            "included": COUNT + r"\s+studies?\s+included",
         }
 
         for key, pattern in patterns.items():
-            match = re.search(pattern, text, re.IGNORECASE)
+            match = re.search(r"(?<![\d.,])" + pattern, text, re.IGNORECASE)
             if match:
-                flow[key] = int(match.group(1))
+                flow[key] = _to_int(match.group(1))
 
         # Also try to find numbers in common PRISMA flow format
         if flow["identification"] == 0:
-            numbers = re.findall(r"(\d+)\s+records?", text)
+            numbers = re.findall(r"(?<![\d.,])" + COUNT + r"\s+records?", text)
             if numbers:
-                flow["identification"] = int(numbers[0])
+                flow["identification"] = _to_int(numbers[0])
 
         return flow
 
@@ -171,27 +189,38 @@ class LiteratureAnalyzer:
         }
 
         # Extract total participants
-        total_match = re.search(r"(\d+)\s+participants?", text)
+        total_match = re.search(r"(?<![\d.,])" + COUNT + r"\s+participants?", text)
         if total_match:
-            data["total_participants"] = int(total_match.group(1))
+            data["total_participants"] = _to_int(total_match.group(1))
 
         # Extract group sizes
         group_match = re.search(
-            r"(\d+)\s+(?:participants?\s+)?in\s+(?:the\s+)?(intervention|treatment)\s+group",
+            r"(?<![\d.,])"
+            + COUNT
+            + r"\s+(?:participants?\s+)?in\s+(?:the\s+)?(intervention|treatment)\s+group",
             text,
             re.IGNORECASE,
         )
         if group_match:
-            data["intervention_group"] = int(group_match.group(1))
+            data["intervention_group"] = _to_int(group_match.group(1))
 
+        # Local pattern, like the intervention group: a greedy ".*" here took
+        # the first "N in" of the text, e.g. the intervention group size.
         control_match = re.search(
-            r"(\d+)\s+in.*(control|comparison).*group", text, re.IGNORECASE
+            r"(?<![\d.,])"
+            + COUNT
+            + r"\s+(?:participants?\s+)?in\s+(?:the\s+)?(?:control|comparison)\s+group",
+            text,
+            re.IGNORECASE,
         )
         if control_match:
-            data["control_group"] = int(control_match.group(1))
+            data["control_group"] = _to_int(control_match.group(1))
 
-        # Extract mean age (proper decimal number, not sentence-ending period)
-        age_match = re.search(r"mean.*?age.*?(\d+(?:\.\d+)?)", text, re.IGNORECASE)
+        # Extract mean age: whole words "mean age" and a number close by.
+        # "mean.*?age" matched "meaning ... page 3", and "[\d.]+" took a lone "."
+        age_match = re.search(
+            r"\bmean\s+age\b\D{0,20}(\d+(?:\.\d+)?)", text, re.IGNORECASE
+        )
         if age_match:
             data["mean_age"] = float(age_match.group(1))
 
@@ -209,13 +238,19 @@ class LiteratureAnalyzer:
 
     def analyze_article(self, url_or_path: str) -> Dict[str, Any]:
         """Full analysis of a PRISMA article."""
-        # Try to read as file or fetch from URL
-        try:
-            with open(url_or_path, "r", encoding="utf-8") as f:
-                html_content = f.read()
-        except (FileNotFoundError, IOError):
-            # Attempt web extraction using available tools
+        # Only http(s) addresses are fetched; anything else is a local file.
+        # A missing file used to fall through to requests.get and yield an
+        # article with every field empty, without any warning.
+        if re.match(r"https?://", url_or_path, re.IGNORECASE):
             html_content = self._fetch_web_content(url_or_path)
+        else:
+            try:
+                with open(url_or_path, "r", encoding="utf-8") as f:
+                    html_content = f.read()
+            except FileNotFoundError as exc:
+                raise FileNotFoundError(
+                    f"Arquivo do artigo não encontrado: {url_or_path}"
+                ) from exc
 
         return {
             "metadata": self.extract_study_info(html_content),
