@@ -22,7 +22,9 @@ class PlatformScraper:
     def _index_files(self) -> None:
         """Indexa todos os arquivos relevantes da plataforma."""
         if not self.platform_path.exists():
-            raise FileNotFoundError(f"Caminho da plataforma não encontrado: {self.platform_path}")
+            raise FileNotFoundError(
+                f"Caminho da plataforma não encontrado: {self.platform_path}"
+            )
 
         for ext in ("*.html", "*.htm"):
             self.html_files.extend(self.platform_path.rglob(ext))
@@ -43,11 +45,15 @@ class PlatformScraper:
         content = self.get_html_content(file_path)
         return BeautifulSoup(content, "html.parser")
 
-    def find_elements_by_selector(self, soup: BeautifulSoup, selector: str) -> List[Any]:
+    def find_elements_by_selector(
+        self, soup: BeautifulSoup, selector: str
+    ) -> List[Any]:
         """Encontra elementos HTML por seletor CSS."""
         return soup.select(selector)
 
-    def find_elements_by_attribute(self, soup: BeautifulSoup, attr: str, value: Optional[str] = None) -> List[Any]:
+    def find_elements_by_attribute(
+        self, soup: BeautifulSoup, attr: str, value: Optional[str] = None
+    ) -> List[Any]:
         """Encontra elementos por atributo específico."""
         if value:
             return soup.find_all(attrs={attr: value})
@@ -88,5 +94,8 @@ class PlatformScraper:
             "js_files": len(self.js_files),
             "css_files": len(self.css_files),
             "json_files": len(self.json_files),
-            "total": len(self.html_files) + len(self.js_files) + len(self.css_files) + len(self.json_files),
+            "total": len(self.html_files)
+            + len(self.js_files)
+            + len(self.css_files)
+            + len(self.json_files),
         }
