@@ -216,6 +216,28 @@ def main():
         "--output", default="recomendacoes.md", help="Caminho do arquivo de saída"
     )
 
+    # Comando: comparar
+    comparar_parser = subparsers.add_parser(
+        "comparar",
+        help="Gerar planilha comparativa: literatura x avaliação automatizada",
+    )
+    comparar_parser.add_argument(
+        "--relatorio",
+        required=True,
+        help="Caminho para o relatório JSON gerado por 'avaliar'",
+    )
+    comparar_parser.add_argument(
+        "--artigos",
+        required=True,
+        nargs="+",
+        help="Arquivos ou diretórios HTML dos artigos da revisão",
+    )
+    comparar_parser.add_argument(
+        "--output",
+        default="comparativo.xlsx",
+        help="Caminho da planilha .xlsx de saída",
+    )
+
     args = parser.parse_args()
 
     if args.comando == "avaliar":
@@ -241,9 +263,85 @@ def main():
             for rec in recomendacoes:
                 f.write(f"- {rec}\n")
         print(f"✅ Recomendações salvas em: {args.output}")
+    elif args.comando == "comparar":
+        comparar(
+            relatorio_path=args.relatorio,
+            artigos=args.artigos,
+            output=args.output,
+        )
     else:
         parser.print_help()
         sys.exit(1)
+
+
+def comparar(
+    relatorio_path: str, artigos: List[str], output: str = "comparativo.xlsx"
+) -> str:
+    """Gera planilha comparativa entre literatura e avaliação automatizada.
+
+    Args:
+        relatorio_path: Caminho do relatório JSON gerado por 'avaliar'.
+        artigos: Arquivos ou diretórios com os HTMLs dos artigos da revisão.
+        output: Caminho da planilha .xlsx de saída.
+
+    Returns:
+        Caminho do arquivo gerado.
+    """
+    import json
+
+    from src.analyzers.literature import LiteratureAnalyzer
+    from src.reporters.comparison import ComparisonReporter
+
+    print(f"📊 Gerando comparativo: literatura x avaliação automatizada")
+
+    with open(relatorio_path, "r", encoding="utf-8") as f:
+        report_data = json.load(f)
+
+    # Coletar arquivos HTML dos artigos (arquivos individuais ou diretórios)
+    html_paths: List[str] = []
+    for item in artigos:
+        path = Path(item)
+        if path.is_dir():
+            html_paths.extend(str(p) for p in sorted(path.glob("*.html")))
+        elif path.is_file():
+            html_paths.append(str(path))
+        else:
+            print(f"⚠️  Aviso: '{item}' não encontrado, ignorando.")
+
+    if not html_paths:
+        print(
+            "⚠️  Nenhum artigo HTML fornecido — o comparativo terá apenas dados da avaliação."
+        )
+
+    # Analisar artigos com o LiteratureAnalyzer
+    analyzer = LiteratureAnalyzer()
+    articles = []
+    for html_path in html_paths:
+        try:
+            analysis = analyzer.analyze_article(html_path)
+            articles.append(analysis)
+            titulo = analysis.get("metadata", {}).get("titulo", html_path)
+            print(f"   📄 Artigo analisado: {titulo[:80]}")
+        except Exception as exc:
+            print(f"⚠️  Falha ao analisar '{html_path}': {exc}")
+
+    print(f"   Artigos carregados: {len(articles)}")
+    print(f"   Heurísticas no relatório: {len(report_data.get('resultados', []))}")
+
+    reporter = ComparisonReporter(report_data, articles)
+    reporter.generate(output)
+
+    rows = reporter.build_comparison_rows()
+    summary = reporter.build_summary(rows)
+    print(f"✅ Planilha comparativa salva em: {output}")
+    print(
+        f"   Heurísticas com suporte na literatura: {summary['heuristicas_com_suporte_literatura']}/{summary['total_heuristicas']}"
+    )
+    print(
+        f"   Lacunas prioritárias (suportadas e não cumpridas): {summary['lacunas_prioritarias']}"
+    )
+
+    return output
 
 
 if __name__ == "__main__":
