@@ -56,7 +56,8 @@ class PlatformScraper:
     ) -> List[Any]:
         """Encontra elementos por atributo específico."""
         if value:
-            return soup.find_all(attrs={attr: value})
+            filtro: Dict[str, Any] = {attr: value}
+            return soup.find_all(True, attrs=filtro)
         return soup.find_all(lambda tag: tag.has_attr(attr))
 
     def extract_text_content(self, soup: BeautifulSoup) -> str:
