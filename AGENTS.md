@@ -17,7 +17,7 @@ Goal: undergraduate thesis (TCC) for UNINTER. A PRISMA systematic literature rev
 - `src/config/heuristics.yaml`: heuristic catalogue, loaded by `src/config/loader.py` when `avaliar --config` is given (severity and name).
 - `src/config/search_strings.json` and `data/templates/extracao_prisma.csv`: the PRISMA review, done by hand.
 - `exemplo_plataforma/`: sample platform the analyzers are tested against.
-- `tests/unit/test_models.py` (17 tests) and `tests/integration/test_avaliacao.py` (4 tests): written with `unittest`, run by pytest.
+- `tests/unit/` (12 files, 226 tests) and `tests/integration/test_avaliacao.py` (4 tests): written with `unittest`, run by pytest.
 
 ## Commands
 
@@ -53,7 +53,7 @@ Traps:
 
 - **Outputs.** Always pass `--output` outside the repository (`/tmp/...`). The defaults write `relatorio.html` or `recomendacoes.md` into the current folder, and those files are not ignored by git.
 
-State of `main` on 2026-12-19: 21 tests pass; `pylint --errors-only` is clean; `black --check src/ tests/` would reformat 21 files; `mypy` reports 3 errors (`src/cli.py` and `src/reporters/html_report.py`). The `black` in `requirements.txt` is unpinned: format only with black 26.5.1.
+State of `main` on 2026-12-25 (with #23): 230 tests pass; `pylint --errors-only`, `black --check src/ tests/` and `mypy src/ --ignore-missing-imports` are clean, and the CI from PR #4 runs them on every PR (mypy blocking from #24). The `black` in `requirements.txt` is unpinned: format only with black 26.5.1.
 
 ## Rules
 

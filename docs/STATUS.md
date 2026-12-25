@@ -4,13 +4,15 @@ Updated 2026-12-25. At most 30 lines.
 
 ## On main
 
-- Checks: Nielsen H1–H10, WCAG A1/B1/C1/D1, gamification G1–G10 aligned with `heuristics.yaml`, plus Octalysis cd1–cd8 and old g11–g15, and UDL E1–E3 (40 results). 216 tests pass; CI (tests 3.10–3.12, lint) runs on every PR.
+- Checks: Nielsen H1–H10, WCAG A1/B1/C1/D1, gamification G1–G10 aligned with `heuristics.yaml`, plus Octalysis cd1–cd8 and old g11–g15, and UDL E1–E3 (40 results). 230 tests pass; pylint, black and mypy are clean; CI (tests 3.10–3.12, lint) runs on every PR.
 - `avaliar --config` loads `heuristics.yaml` (severity and name); `--formato` adds `csv`; reports show the weighted scorecard of `docs/metodologia.md` §8; `--categorias` defaults to all four.
+- `recomendar` groups recommendations by priority (`RecommendationEngine`) and shows the scorecard.
 - Sample platform: scorecard 81.0% (Bom); example report and screenshot in `docs/exemplo/`.
 
 ## Open PRs (stack, merge from the bottom)
 
-- #20 `recomendar` uses `RecommendationEngine` (priority groups, scorecard line, clean errors) ← this STATUS PR.
+- #23 brings #21 and #22 (mypy errors to zero) to `main`; they were merged into stack branches ← #24 mypy step blocking in CI ← #25 this STATUS and the AGENTS.md counts.
+- After each merge, change the next PR's base to `main`.
 
 ## Owner decisions
 
@@ -22,5 +24,5 @@ Updated 2026-12-25. At most 30 lines.
 
 ## Next steps (no owner decision needed)
 
-1. Mypy: 14 errors in 3 files; fix them file by file, then drop `continue-on-error` from the mypy CI step.
-2. Update the test counts in the AGENTS.md map (it still says 17 + 4 tests).
+1. Once the owner decides on items 1, 3 and 4 above, one small PR each.
+2. Raise pylint from `--errors-only` to warnings, file by file, without failing CI before the code is clean.
