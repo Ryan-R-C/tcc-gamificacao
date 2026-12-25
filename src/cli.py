@@ -4,7 +4,7 @@ import argparse
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, NoReturn, Optional, Tuple
 
 from src.config.loader import carregar_heuristicas
 from src.utils.scraper import PlatformScraper
@@ -301,18 +301,7 @@ def main():
             gerar_recomendacoes_texto=args.gerar_recomendacoes_texto,
         )
     elif args.comando == "recomendar":
-        print(f"📋 Gerando recomendações a partir de: {args.resultado}")
-        # Implementação simples: ler JSON e extrair recomendações
-        import json
-
-        with open(args.resultado, "r", encoding="utf-8") as f:
-            dados = json.load(f)
-        recomendacoes = dados.get("recomendacoes", [])
-        with open(args.output, "w", encoding="utf-8") as f:
-            f.write("# Recomendações de Melhoria\n\n")
-            for rec in recomendacoes:
-                f.write(f"- {rec}\n")
-        print(f"✅ Recomendações salvas em: {args.output}")
+        recomendar(resultado=args.resultado, output=args.output)
     elif args.comando == "comparar":
         comparar(
             relatorio_path=args.relatorio,
@@ -322,6 +311,57 @@ def main():
     else:
         parser.print_help()
         sys.exit(1)
+
+
+def recomendar(resultado: str, output: str = "recomendacoes.md") -> str:
+    """Write prioritised recommendations from a JSON report made by 'avaliar'.
+
+    Args:
+        resultado: Path to the JSON written by ``avaliar --formato json``.
+        output: Destination Markdown path.
+
+    Returns:
+        The Markdown text written to ``output``.
+
+    Raises:
+        SystemExit: The file is missing, is not valid JSON, or is not an
+            'avaliar' report. A Portuguese message goes to stderr first.
+    """
+    import json
+
+    from src.reporters.recommendations import RecommendationEngine
+
+    print(f"📋 Gerando recomendações a partir de: {resultado}")
+
+    try:
+        with open(resultado, "r", encoding="utf-8") as f:
+            dados = json.load(f)
+    except FileNotFoundError:
+        _exit_with_error(f"Arquivo de resultado não encontrado: {resultado}")
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        _exit_with_error(f"O arquivo {resultado} não é um JSON válido: {exc}")
+    except OSError as exc:
+        _exit_with_error(f"Não foi possível ler {resultado}: {exc}")
+
+    try:
+        report = EvaluationReport.from_dict(dados)
+    except (KeyError, TypeError, ValueError) as exc:
+        _exit_with_error(
+            f"O arquivo {resultado} não é um relatório JSON gerado por "
+            f"'avaliar --formato json' (campo ausente ou inválido: {exc})"
+        )
+
+    texto = RecommendationEngine(report).gerar_texto()
+    with open(output, "w", encoding="utf-8") as f:
+        f.write(texto)
+    print(f"✅ Recomendações salvas em: {output}")
+    return texto
+
+
+def _exit_with_error(mensagem: str) -> NoReturn:
+    """Print an error message to stderr and exit with status 1."""
+    print(f"❌ Erro: {mensagem}", file=sys.stderr)
+    sys.exit(1)
 
 
 def comparar(
