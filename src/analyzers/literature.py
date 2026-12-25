@@ -23,7 +23,7 @@ class LiteratureAnalyzer:
         soup = BeautifulSoup(html_content, "html.parser")
         text = soup.get_text(separator=" ", strip=True)
 
-        info = {
+        info: Dict[str, Any] = {
             "titulo": "",
             "autores": [],
             "ano": None,
@@ -49,8 +49,9 @@ class LiteratureAnalyzer:
         # of the body text can be a count ("1999 records") or a grant number
         for name in ("citation_publication_date", "citation_date"):
             meta = soup.find("meta", attrs={"name": name})
+            content = meta.get("content") if meta else None
             meta_year = re.search(
-                r"\b(?:19|20)\d{2}\b", (meta.get("content") or "") if meta else ""
+                r"\b(?:19|20)\d{2}\b", content if isinstance(content, str) else ""
             )
             if meta_year:
                 info["ano"] = int(meta_year.group())
@@ -178,7 +179,7 @@ class LiteratureAnalyzer:
         soup = BeautifulSoup(html_content, "html.parser")
         text = soup.get_text(separator=" ", strip=True)
 
-        data = {
+        data: Dict[str, Any] = {
             "total_participants": 0,
             "intervention_group": 0,
             "control_group": 0,
