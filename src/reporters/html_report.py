@@ -4,7 +4,7 @@ import csv
 import json
 from html import escape
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import Any, Dict, List, Optional
 
 from src.models.result import EvaluationReport, EvaluationResult
 
@@ -12,7 +12,8 @@ from src.models.result import EvaluationReport, EvaluationResult
 class BaseReporter:
     """Classe base para geradores de relatório."""
 
-    def generate(self, report: EvaluationReport, output_path: str) -> None:
+    def generate(self, report: EvaluationReport, output_path: str) -> Optional[str]:
+        """Write the report to output_path; may also return the text written."""
         raise NotImplementedError
 
     def _gerar_recomendacoes(self, resultados: List[EvaluationResult]) -> List[str]:
