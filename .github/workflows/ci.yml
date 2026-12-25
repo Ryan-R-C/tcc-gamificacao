@@ -60,9 +60,6 @@ jobs:
         run: |
           black --check src/ tests/
 
-      # mypy still reports errors in src/. The step shows as failed in the
-      # run but does not block the job; remove continue-on-error once it passes.
-      - name: Run mypy (not blocking yet)
-        continue-on-error: true
+      - name: Run mypy
         run: |
           mypy src/ --ignore-missing-imports
