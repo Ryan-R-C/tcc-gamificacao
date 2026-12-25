@@ -1,7 +1,7 @@
 """Modelo de resultado de avaliação heurística."""
 
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -37,6 +37,30 @@ class EvaluationResult:
             "wcag_criterio": self.wcag_criterio,
             "status": self.status,
         }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "EvaluationResult":
+        """Rebuild a result from the dict written by to_dict().
+
+        Derived keys such as ``status`` are ignored.
+
+        Raises:
+            KeyError: A required key is missing.
+            TypeError: ``data`` is not a dict.
+        """
+        if not isinstance(data, dict):
+            raise TypeError("result entry must be a dict")
+        return cls(
+            heuristica_id=data["heuristica_id"],
+            heuristica_nome=data["heuristica_nome"],
+            categoria=data["categoria"],
+            cumprida=bool(data["cumprida"]),
+            score=float(data["score"]),
+            evidencias=list(data.get("evidencias") or []),
+            recomendacoes=list(data.get("recomendacoes") or []),
+            severidade=data.get("severidade", "media"),
+            wcag_criterio=data.get("wcag_criterio"),
+        )
 
 
 @dataclass
@@ -87,3 +111,31 @@ class EvaluationReport:
             "recomendacoes": self.recomendacoes,
             "scorecard": self.scorecard,
         }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "EvaluationReport":
+        """Rebuild a report from the dict written by to_dict().
+
+        Derived keys (``percentual_cumprimento``, ``classificacao``) are
+        ignored; ``scorecard`` is kept as stored.
+
+        Raises:
+            KeyError: A required key is missing.
+            TypeError: ``data`` or one of its entries has the wrong type.
+        """
+        if not isinstance(data, dict):
+            raise TypeError("report must be a dict")
+        resultados = data.get("resultados") or []
+        if not isinstance(resultados, list):
+            raise TypeError("'resultados' must be a list")
+        return cls(
+            plataforma=data["plataforma"],
+            data_avaliacao=data["data_avaliacao"],
+            total_heuristicas=int(data["total_heuristicas"]),
+            heuristicas_cumpridas=int(data["heuristicas_cumpridas"]),
+            score_geral=float(data["score_geral"]),
+            resultados=[EvaluationResult.from_dict(r) for r in resultados],
+            por_categoria=dict(data.get("por_categoria") or {}),
+            recomendacoes=list(data.get("recomendacoes") or []),
+            scorecard=data.get("scorecard"),
+        )

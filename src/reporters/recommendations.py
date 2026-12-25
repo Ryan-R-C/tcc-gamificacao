@@ -59,6 +59,13 @@ class RecommendationEngine:
         else:
             return "baixa"
 
+    @staticmethod
+    def _linha_scorecard(scorecard: Dict[str, Any]) -> str:
+        """Format the weighted scorecard line (metodologia, section 8)."""
+        score_final = scorecard.get("score_final")
+        valor = "sem dados" if score_final is None else f"{score_final:.1f}%"
+        return f"Scorecard: {valor} ({scorecard.get('classificacao', 'sem dados')})"
+
     def gerar_texto(self) -> str:
         """Gera relatório de recomendações em formato de texto."""
         recs = self.gerar_recomendacoes()
@@ -70,6 +77,10 @@ class RecommendationEngine:
             f"Data: {datetime.now().strftime('%d/%m/%Y %H:%M')}",
             f"Score geral: {self.report.score_geral:.1f}%",
             f"Classificação: {self.report.classificacao}",
+        ]
+        if self.report.scorecard is not None:
+            linhas.append(self._linha_scorecard(self.report.scorecard))
+        linhas += [
             f"",
             f"## Resumo",
             f"Total de recomendações: {len(recs)}",
