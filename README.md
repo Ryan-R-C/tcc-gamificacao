@@ -69,7 +69,7 @@ pip install -r requirements.txt
 
 ### 2. Executar a Ferramenta de Avaliação
 
-![Como a ferramenta avalia uma plataforma: os arquivos HTML, CSS e JS passam por quatro analisadores (usabilidade pelas heurísticas de Nielsen, 10; acessibilidade pela WCAG 2.1, 4; gamificação, 10; educacional pelo DUA, 3), o scorecard pondera conformidade geral (40%), gravidade das que falham (30%), gamificação (20%) e acessibilidade (10%), classifica de Excelente a Precisa de melhorias e gera o relatório em html, json, markdown ou csv](docs/assets/ferramenta.png)
+![Como a ferramenta avalia uma plataforma (imagem em inglês): os arquivos HTML, CSS e JS passam por quatro analisadores (usabilidade pelas heurísticas de Nielsen, 10; acessibilidade pela WCAG 2.1, 4; gamificação, 10; educacional pelo DUA, 3), o scorecard pondera conformidade geral (40%), gravidade das que falham (30%), gamificação (20%) e acessibilidade (10%), classifica de Excelente a Precisa de melhorias e gera o relatório em html, json, markdown ou csv](docs/assets/evaluation-tool.png)
 
 ```bash
 python -m src.cli avaliar \
@@ -91,7 +91,7 @@ Para gerar de novo: `python -m src.cli avaliar --plataforma exemplo_plataforma -
 
 ### 3. Revisão Sistemática (PRISMA)
 
-![Protocolo da revisão sistemática (PRISMA 2020): busca em Scopus, ACM Digital Library, IEEE Xplore, Web of Science e Google Scholar, depois identificação, remoção de duplicatas, triagem por título e resumo, leitura do texto completo e inclusão, com os critérios de inclusão e exclusão do protocolo](docs/assets/prisma.png)
+![Protocolo da revisão sistemática, PRISMA 2020 (imagem em inglês): busca em Scopus, ACM Digital Library, IEEE Xplore, Web of Science e Google Scholar, depois identificação, remoção de duplicatas, triagem por título e resumo, leitura do texto completo e inclusão, com os critérios de inclusão e exclusão do protocolo](docs/assets/prisma.png)
 
 Execute a busca nas bases de dados utilizando as strings definidas em `src/config/search_strings.json` e registre os resultados no template `data/templates/extracao_prisma.csv`.
 
