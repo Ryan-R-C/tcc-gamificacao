@@ -1,8 +1,6 @@
 """Utilitários de scraping de arquivos de plataforma gamificada."""
 
-import os
 import json
-import re
 from pathlib import Path
 from typing import List, Dict, Optional, Any
 from bs4 import BeautifulSoup

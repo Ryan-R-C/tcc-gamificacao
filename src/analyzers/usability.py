@@ -3,7 +3,6 @@
 import re
 import unicodedata
 from typing import List, Optional
-from bs4 import BeautifulSoup
 
 from src.models.result import EvaluationResult
 from src.utils.scraper import PlatformScraper

@@ -1,11 +1,9 @@
 """Analisadores de heurísticas de acessibilidade (WCAG 2.1)."""
 
 from typing import List, Optional
-from bs4 import BeautifulSoup
 
 from src.models.result import EvaluationResult
 from src.utils.scraper import PlatformScraper
-from src.utils.validators import validate_css_selector
 
 
 class AccessibilityAnalyzer:

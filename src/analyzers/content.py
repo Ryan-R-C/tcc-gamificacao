@@ -1,7 +1,6 @@
 """Analisador de conteúdo educacional (heurísticas educacionais UDL)."""
 
 from typing import List, Optional
-from bs4 import BeautifulSoup
 
 from src.models.result import EvaluationResult
 from src.utils.scraper import PlatformScraper
@@ -62,7 +61,7 @@ class ContentAnalyzer:
             cumprida=tem_engajamento_variado,
             score=1.0 if tem_engajamento_variado else 0.0,
             evidencias=(
-                [f"Palavras de engajamento encontradas"]
+                ["Palavras de engajamento encontradas"]
                 if tem_engajamento_variado
                 else ["Poucas opções de engajamento identificadas"]
             ),

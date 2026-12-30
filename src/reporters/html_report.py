@@ -3,8 +3,7 @@
 import csv
 import json
 from html import escape
-from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from src.models.result import EvaluationReport, EvaluationResult
 
@@ -181,18 +180,18 @@ class MarkdownReporter(BaseReporter):
 
     def generate(self, report: EvaluationReport, output_path: str) -> str:
         lines = [
-            f"# Relatório de Avaliação Heurística",
-            f"",
+            "# Relatório de Avaliação Heurística",
+            "",
             f"**Plataforma:** {report.plataforma}",
             f"**Data:** {report.data_avaliacao}",
             f"**Score Geral:** {report.score_geral:.1f}%",
             f"**Classificação:** {report.classificacao}",
             f"**Heurísticas Cumpridas:** {report.heuristicas_cumpridas}/{report.total_heuristicas} ({report.percentual_cumprimento:.0f}%)",
-            f"",
-            f"## Resultados por Heurística",
-            f"",
-            f"| ID | Heurística | Categoria | Severidade | Score | Status |",
-            f"|----|------------|-----------|------------|-------|--------|",
+            "",
+            "## Resultados por Heurística",
+            "",
+            "| ID | Heurística | Categoria | Severidade | Score | Status |",
+            "|----|------------|-----------|------------|-------|--------|",
         ]
 
         for r in report.resultados:
@@ -206,9 +205,9 @@ class MarkdownReporter(BaseReporter):
 
         lines.extend(
             [
-                f"",
-                f"## Recomendações",
-                f"",
+                "",
+                "## Recomendações",
+                "",
             ]
         )
 
