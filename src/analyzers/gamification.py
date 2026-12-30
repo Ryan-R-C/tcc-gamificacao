@@ -162,12 +162,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_accomplishment = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_accomplishment = True
+                    break
             if has_accomplishment:
                 break
 
@@ -213,12 +210,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_creativity = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_creativity = True
+                    break
             if has_creativity:
                 break
 
@@ -261,12 +255,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_ownership = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_ownership = True
+                    break
             if has_ownership:
                 break
 
@@ -310,12 +301,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_social = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_social = True
+                    break
             if has_social:
                 break
 
@@ -372,12 +360,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_scarcity = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_scarcity = True
+                    break
             if not has_scarcity:
                 text = clean_text(soup.get_text(separator=" ", strip=True)).lower()
                 if len(extract_keywords(text, keywords)) >= 1:
@@ -440,12 +425,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_curiosity = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_curiosity = True
+                    break
             if not has_curiosity:
                 text = clean_text(soup.get_text(separator=" ", strip=True)).lower()
                 if len(extract_keywords(text, keywords)) >= 1:
@@ -503,12 +485,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_loss_avoidance = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_loss_avoidance = True
+                    break
             if not has_loss_avoidance:
                 text = clean_text(soup.get_text(separator=" ", strip=True)).lower()
                 if len(extract_keywords(text, keywords)) >= 1:
@@ -960,12 +939,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_level = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_level = True
+                    break
             if has_level:
                 break
 
@@ -1005,12 +981,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_badge = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_badge = True
+                    break
             if has_badge:
                 break
 
@@ -1050,12 +1023,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_leaderboard = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_leaderboard = True
+                    break
             if has_leaderboard:
                 break
 
@@ -1095,12 +1065,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_mastery = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_mastery = True
+                    break
             if has_mastery:
                 break
 
@@ -1140,12 +1107,9 @@ class GamificationAnalyzer:
         for file_path in html_files:
             soup = self.scraper.parse_html(file_path)
             for selector in selectors:
-                try:
-                    if soup.select(selector):
-                        has_streak = True
-                        break
-                except Exception:
-                    continue
+                if soup.select(selector):
+                    has_streak = True
+                    break
             if has_streak:
                 break
 
