@@ -54,10 +54,9 @@ class RecommendationEngine:
 
         if score >= 6:
             return "alta"
-        elif score >= 4:
+        if score >= 4:
             return "media"
-        else:
-            return "baixa"
+        return "baixa"
 
     @staticmethod
     def _linha_scorecard(scorecard: Dict[str, Any]) -> str:

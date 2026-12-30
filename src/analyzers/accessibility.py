@@ -43,7 +43,7 @@ class AccessibilityAnalyzer:
                 if not img.get("alt") and not img.get("aria-label"):
                     imagens_sem_alt.append(str(file_path))
 
-        cumprida = len(imagens_sem_alt) == 0
+        cumprida = not imagens_sem_alt
         score = (
             1.0
             if cumprida
@@ -89,7 +89,7 @@ class AccessibilityAnalyzer:
                     if tabindex == "-1":
                         elementos_sem_foco.append(str(file_path))
 
-        cumprida = len(elementos_sem_foco) == 0
+        cumprida = not elementos_sem_foco
         score = (
             1.0
             if cumprida
@@ -126,7 +126,7 @@ class AccessibilityAnalyzer:
             if not html_tag or not html_tag.get("lang"):
                 paginas_sem_idioma.append(str(file_path))
 
-        cumprida = len(paginas_sem_idioma) == 0
+        cumprida = not paginas_sem_idioma
         score = 1.0 if cumprida else 0.0
 
         return EvaluationResult(
@@ -178,7 +178,7 @@ class AccessibilityAnalyzer:
             if not tem_landmark:
                 paginas_sem_landmark.append(str(file_path))
 
-        cumprida = len(paginas_sem_landmark) == 0
+        cumprida = not paginas_sem_landmark
         score = 1.0 if cumprida else 0.0
 
         return EvaluationResult(

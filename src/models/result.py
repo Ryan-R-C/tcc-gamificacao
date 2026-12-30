@@ -80,7 +80,7 @@ class EvaluationReport:
     @property
     def percentual_cumprimento(self) -> float:
         """Retorna percentual de heurísticas cumpridas."""
-        if self.total_heuristicas == 0:
+        if not self.total_heuristicas:
             return 0.0
         return (self.heuristicas_cumpridas / self.total_heuristicas) * 100
 
@@ -89,12 +89,11 @@ class EvaluationReport:
         """Retorna classificação textual baseada no score."""
         if self.score_geral >= 90:
             return "Excelente"
-        elif self.score_geral >= 75:
+        if self.score_geral >= 75:
             return "Bom"
-        elif self.score_geral >= 60:
+        if self.score_geral >= 60:
             return "Regular"
-        else:
-            return "Precisa de melhorias"
+        return "Precisa de melhorias"
 
     def to_dict(self) -> dict:
         """Converte o relatório para dicionário."""

@@ -109,7 +109,7 @@ class LiteratureAnalyzer:
                 # Get text after the keyword, up to next period or 100 chars
                 snippet = text[idx + len(kw) : idx + len(kw) + 100].strip()
                 snippet = snippet.split(".")[0].strip().lstrip(":").strip()
-                if snippet and snippet not in [o for o in info["outcomes"]]:
+                if snippet and snippet not in info["outcomes"]:
                     info["outcomes"].append(snippet)
 
         # Extract conclusions
@@ -167,7 +167,7 @@ class LiteratureAnalyzer:
                 flow[key] = _to_int(match.group(1))
 
         # Also try to find numbers in common PRISMA flow format
-        if flow["identification"] == 0:
+        if not flow["identification"]:
             numbers = re.findall(r"(?<![\d.,])" + COUNT + r"\s+records?", text)
             if numbers:
                 flow["identification"] = _to_int(numbers[0])

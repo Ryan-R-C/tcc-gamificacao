@@ -145,11 +145,9 @@ def avaliar(
             por_categoria[cat]["cumpridas"] += 1
         por_categoria[cat]["score_medio"] += r.score
 
-    for cat in por_categoria:
-        n = por_categoria[cat]["total"]
-        por_categoria[cat]["score_medio"] = (
-            (por_categoria[cat]["score_medio"] / n * 100) if n > 0 else 0.0
-        )
+    for dados in por_categoria.values():
+        n = dados["total"]
+        dados["score_medio"] = (dados["score_medio"] / n * 100) if n > 0 else 0.0
 
     # 6. Gerar recomendações
     recomendacoes = []
