@@ -68,7 +68,7 @@ class RetentionMetrics:
         cohort_users = [uid for uid, fd in first_dates.items() if fd == cohort_date]
         cohort_size = len(cohort_users)
 
-        if cohort_size == 0:
+        if not cohort_size:
             return RetentionResult(0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 
         cohort_date_obj = datetime.strptime(cohort_date, "%Y-%m-%d")

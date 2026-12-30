@@ -62,7 +62,7 @@ class EngagementMetrics:
         total_users = len(users)
         total_sessions = len(sessions)
 
-        if total_users == 0:
+        if not total_users:
             return EngagementResult(0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0)
 
         # Session duration

@@ -44,6 +44,7 @@ class HeuristicRule:
     obrigatorio: bool = True
 
     def to_dict(self) -> dict:
+        """Plain dict of the heuristic."""
         return {
             "id": self.id,
             "tipo": self.tipo,

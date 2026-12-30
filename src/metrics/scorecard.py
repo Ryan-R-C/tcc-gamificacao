@@ -59,12 +59,15 @@ class Scorecard:
 
     @property
     def classificacao(self) -> str:
+        """Rating label of score_final."""
         return classificar(self.score_final)
 
     def criterios(self) -> Dict[str, Optional[float]]:
+        """Score of each criterion, None when it has no data."""
         return {nome: getattr(self, nome) for nome in PESOS_CRITERIOS}
 
     def to_dict(self) -> dict:
+        """Plain dict for the JSON report."""
         return {
             "criterios": {
                 nome: {
@@ -108,7 +111,7 @@ def calcular_scorecard(resultados: List[EvaluationResult]) -> Scorecard:
     }
 
     peso_disponivel = sum(PESOS_CRITERIOS[n] for n, v in notas.items() if v is not None)
-    if peso_disponivel == 0:
+    if not peso_disponivel:
         score_final = None
     else:
         score_final = (
