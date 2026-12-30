@@ -16,7 +16,7 @@ python -m src.cli avaliar --plataforma exemplo_plataforma --categorias usabilida
 - [ ] Base `main`, not depending on another open PR (no stack).
 - [ ] New test for the behaviour, failing without the change.
 - [ ] `pytest tests/ -v` green.
-- [ ] `pylint src/ --disable=all --enable=E,W --disable=import-error` clean and `black --check` clean on the touched files (black 26.5.1; the whole `src/ tests/` once the CI from #4 is on `main`).
+- [ ] `pylint src/ --disable=import-error` clean and `black --check` clean on the touched files (black 26.5.1; the whole `src/ tests/` once the CI from #4 is on `main`).
 - [ ] A new or changed heuristic is already in `docs/heuristicas.md` and `src/config/heuristics.yaml`, with the same ID prefix.
 - [ ] Code, comments, commits and this PR in English; user-facing CLI and report text in Portuguese.
 - [ ] No new dependency without a real import in `src/`.

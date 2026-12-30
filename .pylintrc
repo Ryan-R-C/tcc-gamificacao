@@ -1,0 +1,20 @@
+# pylint settings for src/. CI runs: pylint src/ --disable=import-error
+[MESSAGES CONTROL]
+# Design metrics are left out for now: they flag the size of the existing
+# analyzers and the avaliar() pipeline (long functions, many locals,
+# dataclasses with many fields, one-method reporters), not defects.
+# Splitting that code is a separate refactor; remove a line here once its
+# check passes.
+disable=
+    too-many-arguments,
+    too-many-positional-arguments,
+    too-many-locals,
+    too-many-branches,
+    too-many-statements,
+    too-many-instance-attributes,
+    too-few-public-methods,
+    too-many-lines,
+    duplicate-code,
+
+[FORMAT]
+max-line-length=100

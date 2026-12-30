@@ -49,12 +49,12 @@ jobs:
         run: |
           pip install "pylint==3.3.*" "black==26.5.1" "mypy==2.3.1"
 
-      # Errors and warnings; conventions and refactor hints (C, R) are not
-      # checked yet. The lint job does not install requirements.txt, hence
-      # import-error is disabled.
-      - name: Run pylint (errors and warnings)
+      # All message types, with the design metrics disabled in .pylintrc.
+      # The lint job does not install requirements.txt, hence import-error
+      # is disabled.
+      - name: Run pylint
         run: |
-          pylint src/ --disable=all --enable=E,W --disable=import-error
+          pylint src/ --disable=import-error
 
       - name: Run black check
         run: |
