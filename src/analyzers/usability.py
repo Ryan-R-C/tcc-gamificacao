@@ -318,7 +318,8 @@ class UsabilityAnalyzer:
             recomendacoes=(
                 [
                     "Usar termos familiares ao estudante (nível, pontos, missão, desafio, ranking) "
-                    f"em vez de jargão técnico; encontrados {total} de {len(self.PALAVRAS_CHAVE_H2)}"
+                    "em vez de jargão técnico; encontrados "
+                    f"{total} de {len(self.PALAVRAS_CHAVE_H2)}"
                 ]
                 if not cumprida
                 else []
@@ -341,7 +342,8 @@ class UsabilityAnalyzer:
             "Controle e liberdade do usuário",
             "media",
             [
-                "Adicionar botões de cancelar, voltar ou fechar (ex.: .btn-cancel, .btn-voltar, [data-cancel])"
+                "Adicionar botões de cancelar, voltar ou fechar "
+                "(ex.: .btn-cancel, .btn-voltar, [data-cancel])"
             ],
         )
         padrao = re.compile(rf"^(?:{'|'.join(self.TEXTOS_SAIDA_H3)})\b")
@@ -352,7 +354,8 @@ class UsabilityAnalyzer:
                 texto = self._normalize(el.get_text(" ", strip=True))
                 if padrao.match(texto):
                     evidencias_texto.append(
-                        f"Encontrado <{el.name}> '{el.get_text(' ', strip=True)}' em {file_path.name}"
+                        f"Encontrado <{el.name}> '{el.get_text(' ', strip=True)}' "
+                        f"em {file_path.name}"
                     )
                     break
         if evidencias_texto:
@@ -375,7 +378,8 @@ class UsabilityAnalyzer:
             "Flexibilidade e eficiência de uso",
             "baixa",
             [
-                "Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) para ações frequentes"
+                "Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) "
+                "para ações frequentes"
             ],
         )
 
@@ -402,6 +406,7 @@ class UsabilityAnalyzer:
             "Ajuda e documentação",
             "baixa",
             [
-                "Adicionar seção de ajuda, tutorial ou guia de uso (ex.: .ajuda, .tutorial, [data-tutorial])"
+                "Adicionar seção de ajuda, tutorial ou guia de uso "
+                "(ex.: .ajuda, .tutorial, [data-tutorial])"
             ],
         )
