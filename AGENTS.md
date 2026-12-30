@@ -44,7 +44,7 @@ python -m src.cli recomendar --resultado /tmp/relatorio.json --output /tmp/recom
 
 # lint, format and type check, pinned to the versions of the CI that arrives with PR #4
 pip install "pylint==3.3.*" "black==26.5.1" "mypy==2.3.1"
-pylint src/ --errors-only --disable=import-error
+pylint src/ --disable=all --enable=E,W --disable=import-error
 black --check <files you touched>
 mypy src/ --ignore-missing-imports
 ```
@@ -53,7 +53,7 @@ Traps:
 
 - **Outputs.** Always pass `--output` outside the repository (`/tmp/...`). The defaults write `relatorio.html` or `recomendacoes.md` into the current folder, and those files are not ignored by git.
 
-State of `main` on 2026-12-25 (with #23): 230 tests pass; `pylint --errors-only`, `black --check src/ tests/` and `mypy src/ --ignore-missing-imports` are clean, and the CI from PR #4 runs them on every PR (mypy blocking from #24). The `black` in `requirements.txt` is unpinned: format only with black 26.5.1.
+State of `main` on 2026-12-30: 230 tests pass; `pylint` (errors and warnings), `black --check src/ tests/` and `mypy src/ --ignore-missing-imports` are clean, and the CI from PR #4 runs them on every PR (mypy blocking since #24, pylint warnings blocking with this stack). The `black` in `requirements.txt` is unpinned: format only with black 26.5.1.
 
 ## Rules
 
@@ -74,7 +74,7 @@ State of `main` on 2026-12-25 (with #23): 230 tests pass; `pylint --errors-only`
 ## Definition of done
 
 - `pytest tests/ -v` green, with a new test for the behaviour that fails without the change.
-- `pylint src/ --errors-only --disable=import-error` clean.
+- `pylint src/ --disable=all --enable=E,W --disable=import-error` clean.
 - `black --check` clean on every file you touched (black 26.5.1); once the CI from PR #4 is on `main`, `black --check src/ tests/` clean.
 - No new `mypy` errors in the files you touched.
 - The README shows only commands that work.
