@@ -72,7 +72,7 @@ class RecommendationEngine:
 
         linhas = [
             "# Recomendações de Melhoria",
-            f"",
+            "",
             f"Plataforma: {self.report.plataforma}",
             f"Data: {datetime.now().strftime('%d/%m/%Y %H:%M')}",
             f"Score geral: {self.report.score_geral:.1f}%",
@@ -81,10 +81,10 @@ class RecommendationEngine:
         if self.report.scorecard is not None:
             linhas.append(self._linha_scorecard(self.report.scorecard))
         linhas += [
-            f"",
-            f"## Resumo",
+            "",
+            "## Resumo",
             f"Total de recomendações: {len(recs)}",
-            f"",
+            "",
         ]
 
         # Contar por prioridade
@@ -97,9 +97,9 @@ class RecommendationEngine:
                 f"- Alta prioridade: {por_prioridade['alta']}",
                 f"- Média prioridade: {por_prioridade['media']}",
                 f"- Baixa prioridade: {por_prioridade['baixa']}",
-                f"",
-                f"## Detalhamento por Prioridade",
-                f"",
+                "",
+                "## Detalhamento por Prioridade",
+                "",
             ]
         )
 

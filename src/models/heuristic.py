@@ -1,7 +1,7 @@
 """Modelos de dados para heurísticas e resultados de avaliação."""
 
-from dataclasses import dataclass, field
-from typing import List, Optional
+from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass

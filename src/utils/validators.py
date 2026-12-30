@@ -1,7 +1,7 @@
 """Validadores de dados para a ferramenta de avaliação heurística."""
 
 import re
-from typing import List, Optional
+from typing import List
 
 
 def validate_css_selector(selector: str) -> bool:

@@ -170,7 +170,7 @@ def avaliar(
         recomendacoes=recomendacoes,
     )
 
-    print(f"\n✅ Avaliação concluída!")
+    print("\n✅ Avaliação concluída!")
     print(f"   Score geral: {score_geral:.1f}%")
     print(f"   Heurísticas cumpridas: {cumpridas}/{total}")
     print(f"   Classificação (média simples): {report.classificacao}")
