@@ -69,6 +69,8 @@ pip install -r requirements.txt
 
 ### 2. Executar a Ferramenta de Avaliação
 
+![Como a ferramenta avalia uma plataforma: os arquivos HTML, CSS e JS passam por quatro analisadores (usabilidade pelas heurísticas de Nielsen, 10; acessibilidade pela WCAG 2.1, 4; gamificação, 10; educacional pelo DUA, 3), o scorecard pondera conformidade geral (40%), gravidade das que falham (30%), gamificação (20%) e acessibilidade (10%), classifica de Excelente a Precisa de melhorias e gera o relatório em html, json, markdown ou csv](docs/assets/ferramenta.png)
+
 ```bash
 python -m src.cli avaliar \
     --plataforma ./caminho/para/plataforma \
@@ -83,11 +85,13 @@ python -m src.cli avaliar \
 
 `docs/exemplo/relatorio_exemplo.html` é o relatório gerado para a plataforma de exemplo (`exemplo_plataforma/`), e `docs/exemplo/relatorio_exemplo.png` é um print dele:
 
-![Relatório de exemplo](docs/exemplo/relatorio_exemplo.png)
+![Relatório de exemplo gerado para exemplo_plataforma: score geral, heurísticas cumpridas e classificação no topo, e a tabela de heurísticas com categoria, severidade, score, status, evidências e recomendações](docs/exemplo/relatorio_exemplo.png)
 
 Para gerar de novo: `python -m src.cli avaliar --plataforma exemplo_plataforma --output docs/exemplo/relatorio_exemplo.html`
 
 ### 3. Revisão Sistemática (PRISMA)
+
+![Protocolo da revisão sistemática (PRISMA 2020): busca em Scopus, ACM Digital Library, IEEE Xplore, Web of Science e Google Scholar, depois identificação, remoção de duplicatas, triagem por título e resumo, leitura do texto completo e inclusão, com os critérios de inclusão e exclusão do protocolo](docs/assets/prisma.png)
 
 Execute a busca nas bases de dados utilizando as strings definidas em `src/config/search_strings.json` e registre os resultados no template `data/templates/extracao_prisma.csv`.
 
