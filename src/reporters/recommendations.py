@@ -109,7 +109,8 @@ class RecommendationEngine:
                 linhas.append("")
                 for r in recs_p:
                     linhas.append(
-                        f"- **{r['heuristica_nome']}** ({r['categoria']}, severidade: {r['severidade']})"
+                        f"- **{r['heuristica_nome']}** "
+                        f"({r['categoria']}, severidade: {r['severidade']})"
                     )
                     linhas.append(f"  - {r['recomendacao']}")
                 linhas.append("")

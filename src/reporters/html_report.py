@@ -61,7 +61,8 @@ class HTMLReporter(BaseReporter):
                 <td>{escape(r.heuristica_id)}</td>
                 <td>{escape(r.heuristica_nome)}</td>
                 <td>{escape(r.categoria)}</td>
-                <td><span style="color: {cor}; font-weight: bold">{escape(r.severidade.upper())}</span></td>
+                <td><span style="color: {cor}; font-weight: bold"
+                    >{escape(r.severidade.upper())}</span></td>
                 <td>{r.score * 100:.0f}%</td>
                 <td>{status_texto}</td>
                 <td>{evidencias}</td>
@@ -71,6 +72,13 @@ class HTMLReporter(BaseReporter):
 
         bloco_scorecard = _html_scorecard(report.scorecard) if report.scorecard else ""
 
+        if report.recomendacoes:
+            itens_recomendacoes = "".join(
+                f"<li>{escape(rec)}</li>" for rec in report.recomendacoes
+            )
+        else:
+            itens_recomendacoes = "<li>Nenhuma recomendação crítica. Parabéns!</li>"
+
         html = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -78,26 +86,62 @@ class HTMLReporter(BaseReporter):
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Relatório de Avaliação Heurística - {escape(report.plataforma)}</title>
     <style>
-        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f7fa; }}
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+        }}
         .container {{ max-width: 1200px; margin: 0 auto; }}
-        .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; }}
+        .header {{
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }}
         .header h1 {{ margin: 0; font-size: 24px; }}
         .header p {{ margin: 10px 0 0; opacity: 0.9; }}
         .stats {{ display: flex; gap: 20px; margin-bottom: 30px; }}
-        .stat-card {{ background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex: 1; }}
+        .stat-card {{
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex: 1;
+        }}
         .stat-card h3 {{ margin: 0 0 10px; color: #667eea; }}
         .stat-card .valor {{ font-size: 32px; font-weight: bold; color: #333; }}
         .stat-card .label {{ color: #666; font-size: 14px; }}
-        table {{ width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }}
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }}
         th, td {{ padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }}
         th {{ background: #667eea; color: white; font-weight: 600; }}
         tr.sucesso td {{ background-color: #f0fff4; }}
         tr.falha td {{ background-color: #fff5f5; }}
         tr:hover {{ background-color: #f8f9fa; }}
-        .recomendacoes {{ background: white; padding: 25px; border-radius: 8px; margin-top: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }}
+        .recomendacoes {{
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }}
         .recomendacoes h3 {{ color: #667eea; margin-top: 0; }}
         .recomendacoes ul {{ padding-left: 20px; }}
-        .classificacao {{ display: inline-block; padding: 6px 12px; border-radius: 20px; font-weight: bold; color: white; }}
+        .classificacao {{
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+        }}
         .excelente {{ background: #28a745; }}
         .bom {{ background: #17a2b8; }}
         .regular {{ background: #ffc107; color: #333; }}
@@ -125,7 +169,8 @@ class HTMLReporter(BaseReporter):
             </div>
             <div class="stat-card">
                 <h3>Classificação</h3>
-                <div class="valor classificacao {escape(report.classificacao.lower())}">{escape(report.classificacao)}</div>
+                <div class="valor classificacao {escape(report.classificacao.lower())}"
+                    >{escape(report.classificacao)}</div>
                 <div class="label">Avaliação geral</div>
             </div>
         </div>
@@ -153,7 +198,7 @@ class HTMLReporter(BaseReporter):
         <div class="recomendacoes">
             <h3>📋 Recomendações de Melhoria</h3>
             <ul>
-                {"".join([f"<li>{escape(rec)}</li>" for rec in report.recomendacoes]) if report.recomendacoes else "<li>Nenhuma recomendação crítica. Parabéns!</li>"}
+                {itens_recomendacoes}
             </ul>
         </div>
 
@@ -186,7 +231,8 @@ class MarkdownReporter(BaseReporter):
             f"**Data:** {report.data_avaliacao}",
             f"**Score Geral:** {report.score_geral:.1f}%",
             f"**Classificação:** {report.classificacao}",
-            f"**Heurísticas Cumpridas:** {report.heuristicas_cumpridas}/{report.total_heuristicas} ({report.percentual_cumprimento:.0f}%)",
+            f"**Heurísticas Cumpridas:** {report.heuristicas_cumpridas}/"
+            f"{report.total_heuristicas} ({report.percentual_cumprimento:.0f}%)",
             "",
             "## Resultados por Heurística",
             "",
@@ -197,7 +243,8 @@ class MarkdownReporter(BaseReporter):
         for r in report.resultados:
             status = "✓" if r.cumprida else "✗"
             lines.append(
-                f"| {r.heuristica_id} | {r.heuristica_nome} | {r.categoria} | {r.severidade} | {r.score*100:.0f}% | {status} |"
+                f"| {r.heuristica_id} | {r.heuristica_nome} | {r.categoria} "
+                f"| {r.severidade} | {r.score*100:.0f}% | {status} |"
             )
 
         if report.scorecard:
@@ -261,8 +308,12 @@ def _texto_score_final(scorecard: dict) -> str:
 def _html_scorecard(scorecard: dict) -> str:
     linhas = "".join(
         f"<tr><td>{escape(NOMES_CRITERIOS.get(nome, nome))}</td><td>{dados['peso'] * 100:.0f}%</td>"
-        f"<td>{'não avaliado' if dados['score'] is None else format(dados['score'], '.1f') + '%'}</td></tr>"
+        f"<td>{'não avaliado' if dados['score'] is None else format(dados['score'], '.1f') + '%'}"
+        "</td></tr>"
         for nome, dados in scorecard["criterios"].items()
+    )
+    score_final = (
+        f"{_texto_score_final(scorecard)} ({escape(scorecard['classificacao'])})"
     )
     return f"""<div class="recomendacoes" style="margin: 0 0 30px">
             <h3>🎯 Scorecard</h3>
@@ -270,7 +321,7 @@ def _html_scorecard(scorecard: dict) -> str:
                 <thead><tr><th>Critério</th><th>Peso</th><th>Score</th></tr></thead>
                 <tbody>{linhas}</tbody>
             </table>
-            <p><strong>Score final:</strong> {_texto_score_final(scorecard)} ({escape(scorecard['classificacao'])})</p>
+            <p><strong>Score final:</strong> {score_final}</p>
         </div>"""
 
 
