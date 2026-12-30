@@ -1,6 +1,7 @@
 """Command-line interface for the heuristic gamification evaluation tool."""
 
 import argparse
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +14,8 @@ from src.analyzers.usability import UsabilityAnalyzer
 from src.analyzers.gamification import GamificationAnalyzer
 from src.analyzers.content import ContentAnalyzer
 from src.metrics.scorecard import calcular_scorecard
+from src.analyzers.literature import LiteratureAnalyzer
+from src.reporters.recommendations import RecommendationEngine
 from src.reporters.html_report import (
     BaseReporter,
     CSVReporter,
@@ -197,8 +200,6 @@ def avaliar(
     print(f"📄 Relatório salvo em: {output}")
 
     if gerar_recomendacoes_texto:
-        from src.reporters.recommendations import RecommendationEngine
-
         engine = RecommendationEngine(report)
         texto_recs = engine.gerar_texto()
         recs_output = output.rsplit(".", 1)[0] + "_recomendacoes.md"
@@ -325,10 +326,6 @@ def recomendar(resultado: str, output: str = "recomendacoes.md") -> str:
         SystemExit: The file is missing, is not valid JSON, or is not an
             'avaliar' report. A Portuguese message goes to stderr first.
     """
-    import json
-
-    from src.reporters.recommendations import RecommendationEngine
-
     print(f"📋 Gerando recomendações a partir de: {resultado}")
 
     try:
@@ -375,9 +372,8 @@ def comparar(
     Returns:
         The generated file path.
     """
-    import json
-
-    from src.analyzers.literature import LiteratureAnalyzer
+    # Lazy: openpyxl is needed only by 'comparar', not by 'avaliar'.
+    # pylint: disable-next=import-outside-toplevel
     from src.reporters.comparison import ComparisonReporter
 
     print("📊 Gerando comparativo: literatura x avaliação automatizada")

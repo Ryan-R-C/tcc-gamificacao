@@ -275,7 +275,8 @@ class LiteratureAnalyzer:
     def _fetch_web_content(self, url: str) -> str:
         """Fetch content from web URL. Returns empty string if unavailable."""
         try:
-            import requests
+            # Optional: without requests, web articles are skipped.
+            import requests  # pylint: disable=import-outside-toplevel
         except ImportError:
             return ""
         try:
