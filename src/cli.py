@@ -154,7 +154,7 @@ def avaliar(
     for r in resultados:
         if not r.cumprida:
             recomendacoes.extend(r.recomendacoes)
-    recomendacoes = list(set(recomendacoes))
+    recomendacoes = list(dict.fromkeys(recomendacoes))  # dedupe, keep order
 
     # 7. Criar relatório
     report = EvaluationReport(
