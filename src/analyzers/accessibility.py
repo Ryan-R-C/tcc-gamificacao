@@ -58,6 +58,10 @@ def _tem_controle_de_tempo(soup) -> bool:
     return False
 
 
+# Handler code that changes the context (navigates, submits or opens a window).
+MUDANCA_DE_CONTEXTO = re.compile(r"location|\.submit\(|window\.open|\.href\s*=")
+
+
 class AccessibilityAnalyzer:
     """Analisador de heurísticas de acessibilidade conforme WCAG 2.1."""
 
@@ -82,6 +86,9 @@ class AccessibilityAnalyzer:
 
         # C1: Idioma da página
         results.append(self._check_page_language(html_files))
+
+        # C2: Previsibilidade (sem mudança de contexto inesperada)
+        results.append(self._check_predictable(html_files))
 
         # D1: Compatibilidade com tecnologias assistivas (landmarks)
         results.append(self._check_landmarks(html_files))
@@ -326,6 +333,68 @@ class AccessibilityAnalyzer:
             ),
             severidade="media",
             wcag_criterio="3.1.1",
+        )
+
+    def _check_predictable(self, html_files: List) -> Optional[EvaluationResult]:
+        """Verifica mudanças de contexto e navegação consistente (WCAG 3.2.1-3.2.5)."""
+        problemas = []
+        total_itens = 0
+        navegacoes = []
+
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            for elemento in soup.select("[onfocus], [onchange]"):
+                total_itens += 1
+                evento = "onfocus" if elemento.get("onfocus") else "onchange"
+                if MUDANCA_DE_CONTEXTO.search(str(elemento.get(evento) or "")):
+                    problemas.append(
+                        f"{file_path.name}: mudança de contexto em {evento} "
+                        f"de <{elemento.name}>"
+                    )
+            nav = soup.find("nav") or soup.select_one("[role=navigation]")
+            if nav:
+                total_itens += 1
+                hrefs = [str(a.get("href")) for a in nav.find_all("a") if a.get("href")]
+                navegacoes.append((file_path.name, hrefs))
+
+        if navegacoes:
+            referencia = navegacoes[0][1]
+            for nome, hrefs in navegacoes[1:]:
+                comuns = set(referencia) & set(hrefs)
+                if [h for h in hrefs if h in comuns] != [
+                    h for h in referencia if h in comuns
+                ]:
+                    problemas.append(
+                        f"{nome}: links de navegação em ordem diferente de "
+                        f"{navegacoes[0][0]}"
+                    )
+
+        cumprida = not problemas
+        return EvaluationResult(
+            heuristica_id="c2_previsibilidade",
+            heuristica_nome="Previsibilidade (aparição e operação previsíveis)",
+            categoria="acessibilidade",
+            cumprida=cumprida,
+            score=(
+                1.0
+                if cumprida
+                else max(0.0, 1.0 - len(problemas) / max(total_itens, 1))
+            ),
+            evidencias=problemas
+            or [
+                "Sem mudança de contexto ao focar ou alterar campos; "
+                "navegação na mesma ordem em todas as páginas"
+            ],
+            recomendacoes=(
+                []
+                if cumprida
+                else [
+                    "Mudar de página ou enviar formulários só por ação explícita "
+                    "(botão) e manter os links de navegação na mesma ordem"
+                ]
+            ),
+            severidade="media",
+            wcag_criterio="3.2.1 - 3.2.5",
         )
 
     def _check_landmarks(self, html_files: List) -> Optional[EvaluationResult]:

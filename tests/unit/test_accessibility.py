@@ -157,3 +157,58 @@ def test_b2_score_pela_fracao_de_paginas(tmp_path):
         pagina('<div class="timer">1</div><button>Pausar</button>'),
     )[B2]
     assert r.score == 0.5
+
+
+# C2 - predictable (WCAG 3.2.1 to 3.2.5)
+
+C2 = "c2_previsibilidade"
+
+NAV = '<nav><a href="a.html">A</a><a href="b.html">B</a><a href="c.html">C</a></nav>'
+
+
+def test_c2_metadados():
+    r = exemplo()[C2]
+    assert r.heuristica_nome == "Previsibilidade (aparição e operação previsíveis)"
+    assert r.severidade == "media"
+    assert r.wcag_criterio == "3.2.1 - 3.2.5"
+
+
+def test_c2_cumprida_com_navegacao_consistente(tmp_path):
+    r = analisar(
+        tmp_path,
+        pagina(
+            NAV + '<select onchange="filtrar(this.value)"><option>a</option></select>'
+        ),
+        pagina(NAV.replace("<nav>", '<nav><a href="extra.html">X</a>')),
+    )[C2]
+    assert r.cumprida is True
+    assert r.score == 1.0
+
+
+@pytest.mark.parametrize(
+    "corpo",
+    [
+        '<select onchange="window.location=this.value"><option>a</option></select>',
+        '<select onchange="this.form.submit()"><option>a</option></select>',
+        "<input aria-label='x' onfocus=\"window.open('ajuda.html')\">",
+        "<a href='#' onfocus=\"location.href='b.html'\">b</a>",
+    ],
+)
+def test_c2_mudanca_de_contexto_inesperada(tmp_path, corpo):
+    r = analisar(tmp_path, pagina(corpo))[C2]
+    assert r.cumprida is False
+    assert any("mudança de contexto" in e for e in r.evidencias), r.evidencias
+    assert r.recomendacoes
+
+
+def test_c2_navegacao_em_ordem_diferente(tmp_path):
+    outra = (
+        '<nav><a href="c.html">C</a><a href="a.html">A</a><a href="b.html">B</a></nav>'
+    )
+    r = analisar(tmp_path, pagina(NAV), pagina(outra))[C2]
+    assert r.cumprida is False
+    assert any("ordem" in e for e in r.evidencias), r.evidencias
+
+
+def test_c2_plataforma_de_exemplo_cumpre():
+    assert exemplo()[C2].cumprida is True
