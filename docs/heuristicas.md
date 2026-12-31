@@ -1,7 +1,7 @@
 # Heurísticas para Avaliação de Plataformas Gamificadas
 
 **TCC:** Avaliação Heurística e Revisão Sistemática de Estratégias de Gamificação em Plataformas de Ensino de Computação  
-**Versão:** 1.1  
+**Versão:** 1.2  
 **Data:** Dezembro 2026
 
 ---
@@ -119,12 +119,14 @@ Adaptado de Chou (2015). Cada core drive é verificado pela presença de element
 
 ## 5. Matriz de Heurísticas por Critério de Avaliação
 
+Os pesos são os do scorecard definido na Seção 8 de `metodologia.md`, que a ferramenta calcula.
+
 | Critério | Heurísticas Aplicadas | Peso |
 |----------|----------------------|------|
-| Usabilidade | H1-H10 | 30% |
-| Acessibilidade | A1-D2 | 30% |
-| Gamificação | G1-G15, CD1-CD8 | 25% |
-| Pedagogia | E1-E3 | 15% |
+| Conformidade geral | Todas (H1-H10, A1-D2, G1-G15, CD1-CD8, E1-E3) | 40% |
+| Gravidade média | Todas, ponderadas pela severidade | 30% |
+| Cobertura de gamificação | G1-G15, CD1-CD8 | 20% |
+| Acessibilidade | A1-D2 | 10% |
 
 ---
 
