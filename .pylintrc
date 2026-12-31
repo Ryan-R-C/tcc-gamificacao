@@ -12,7 +12,6 @@ disable=
     too-many-instance-attributes,
     too-few-public-methods,
     too-many-lines,
-    duplicate-code,
 
 [FORMAT]
 max-line-length=100
