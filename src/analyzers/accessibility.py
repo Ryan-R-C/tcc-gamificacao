@@ -5,6 +5,18 @@ from typing import List, Optional
 from src.models.result import EvaluationResult
 from src.utils.scraper import PlatformScraper
 
+# Input types that need no label of their own (WCAG 1.3.1 and 4.1.2).
+TIPOS_SEM_ROTULO = {"hidden", "submit", "button", "reset", "image"}
+
+
+def _tem_rotulo(campo, rotulados) -> bool:
+    """True when a form field has an accessible label."""
+    if campo.get("id") and campo["id"] in rotulados:
+        return True
+    if campo.find_parent("label"):
+        return True
+    return any(campo.get(attr) for attr in ("aria-label", "aria-labelledby", "title"))
+
 
 class AccessibilityAnalyzer:
     """Analisador de heurísticas de acessibilidade conforme WCAG 2.1."""
@@ -18,6 +30,9 @@ class AccessibilityAnalyzer:
 
         # A1: Alternativas de texto para imagens
         results.append(self._check_image_alt(html_files))
+
+        # A2: Conteúdo adaptável (estrutura expressa na marcação)
+        results.append(self._check_adaptable_content(html_files))
 
         # B1: Navegação por teclado
         results.append(self._check_keyboard_navigation(html_files))
@@ -68,6 +83,74 @@ class AccessibilityAnalyzer:
             ),
             severidade="alta",
             wcag_criterio="1.1.1",
+        )
+
+    def _check_adaptable_content(self, html_files: List) -> Optional[EvaluationResult]:
+        """Verifica se a estrutura do conteúdo está na marcação (WCAG 1.3.1)."""
+        paginas_sem_titulo = []
+        campos_sem_rotulo = 0
+        tabelas_sem_cabecalho = 0
+        total_itens = 0
+
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            total_itens += 1
+            if not soup.find(["h1", "h2", "h3", "h4", "h5", "h6"]):
+                paginas_sem_titulo.append(file_path.name)
+
+            rotulados = {
+                label.get("for") for label in soup.find_all("label") if label.get("for")
+            }
+            for campo in soup.find_all(["input", "select", "textarea"]):
+                if (
+                    campo.name == "input"
+                    and str(campo.get("type") or "text").lower() in TIPOS_SEM_ROTULO
+                ):
+                    continue
+                total_itens += 1
+                if not _tem_rotulo(campo, rotulados):
+                    campos_sem_rotulo += 1
+
+            for tabela in soup.find_all("table"):
+                if tabela.get("role") in ("presentation", "none"):
+                    continue
+                total_itens += 1
+                if not tabela.find("th"):
+                    tabelas_sem_cabecalho += 1
+
+        evidencias = []
+        if paginas_sem_titulo:
+            evidencias.append(
+                f"{len(paginas_sem_titulo)} páginas sem títulos (h1-h6): "
+                f"{', '.join(paginas_sem_titulo)}"
+            )
+        if campos_sem_rotulo:
+            evidencias.append(f"{campos_sem_rotulo} campos sem rótulo associado")
+        if tabelas_sem_cabecalho:
+            evidencias.append(f"{tabelas_sem_cabecalho} tabelas sem cabeçalho (th)")
+
+        problemas = len(paginas_sem_titulo) + campos_sem_rotulo + tabelas_sem_cabecalho
+        cumprida = problemas == 0
+        return EvaluationResult(
+            heuristica_id="a2_conteudo_adaptavel",
+            heuristica_nome="Conteúdo adaptável sem perda de informação",
+            categoria="acessibilidade",
+            cumprida=cumprida,
+            score=1.0 if cumprida else max(0.0, 1.0 - problemas / max(total_itens, 1)),
+            evidencias=evidencias
+            or [
+                "Títulos, rótulos de formulário e cabeçalhos de tabela presentes na marcação"
+            ],
+            recomendacoes=(
+                []
+                if cumprida
+                else [
+                    "Estruturar o conteúdo na marcação: títulos h1-h6, label associado "
+                    "a cada campo e th nas tabelas de dados"
+                ]
+            ),
+            severidade="alta",
+            wcag_criterio="1.3.1",
         )
 
     def _check_keyboard_navigation(
