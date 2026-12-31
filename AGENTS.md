@@ -91,3 +91,4 @@ State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the d
 ## Known gaps
 
 - Accessibility covers only A1, B1, C1 and D1 of A1–D2.
+- `src/metrics/engagement.py` and `retention.py` are future work, outside the tool and the methodology (owner decision of 2026-12-31): keep them, do not wire them into the CLI or the scorecard. `tests/unit/test_docs_alignment.py` checks that nothing imports them.

@@ -1,4 +1,10 @@
-"""Retention metrics: Day 1/7/30 retention, churn, cohort analysis."""
+"""Retention metrics: Day 1/7/30 retention, churn, cohort analysis.
+
+Future work, outside the tool (owner decision of 2026-12-31): these metrics need
+usage logs, which the static HTML evaluation of docs/metodologia.md does not
+collect. No CLI subcommand, analyzer, report or scorecard uses this module, and
+it is not part of the thesis methodology.
+"""
 
 from typing import List, Dict, Optional
 from dataclasses import dataclass

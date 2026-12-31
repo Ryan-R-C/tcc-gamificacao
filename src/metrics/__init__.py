@@ -1,4 +1,8 @@
-"""Metrics package: engagement and retention calculations for gamified platforms."""
+"""Metrics package: the scorecard of docs/metodologia.md section 8.
+
+EngagementMetrics and RetentionMetrics (usage-log metrics) are kept as future
+work, outside the tool: nothing in the CLI or the reports uses them.
+"""
 
 from .engagement import EngagementMetrics
 from .retention import RetentionMetrics
