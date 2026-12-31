@@ -122,17 +122,19 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd1_epic_meaning",
-            heuristica_nome="Epic Meaning & Calling",
+            heuristica_nome="Significado épico e chamado (Octalysis CD1)",
             categoria="gamificacao",
             cumprida=has_meaning,
             score=1.0 if has_meaning else 0.0,
             evidencias=(
-                ["Narrative elements suggesting higher purpose found"]
+                ["Elementos de narrativa que sugerem um propósito maior encontrados"]
                 if has_meaning
-                else ["No epic meaning narrative detected"]
+                else ["Nenhuma narrativa de significado épico detectada"]
             ),
             recomendacoes=(
-                ["Add narrative framing: missions, purpose, community impact"]
+                [
+                    "Adicionar enquadramento narrativo: missões, propósito, impacto na comunidade"
+                ]
                 if not has_meaning
                 else []
             ),
@@ -170,17 +172,17 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd2_development_accomplishment",
-            heuristica_nome="Development & Accomplishment",
+            heuristica_nome="Desenvolvimento e realização (Octalysis CD2)",
             categoria="gamificacao",
             cumprida=has_accomplishment,
             score=1.0 if has_accomplishment else 0.0,
             evidencias=(
-                ["Progress/achievement elements found"]
+                ["Elementos de progresso ou conquista encontrados"]
                 if has_accomplishment
-                else ["No progress or achievement indicators"]
+                else ["Nenhum indicador de progresso ou conquista"]
             ),
             recomendacoes=(
-                ["Add progress bars, levels, badges, XP, leaderboards"]
+                ["Adicionar barras de progresso, níveis, badges, XP e rankings"]
                 if not has_accomplishment
                 else []
             ),
@@ -218,17 +220,20 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd3_empowerment_creativity",
-            heuristica_nome="Empowerment of Creativity & Feedback",
+            heuristica_nome="Criatividade e feedback (Octalysis CD3)",
             categoria="gamificacao",
             cumprida=has_creativity,
             score=1.0 if has_creativity else 0.0,
             evidencias=(
-                ["Creative/creation tools found"]
+                ["Ferramentas de criação encontradas"]
                 if has_creativity
-                else ["No user creation or customization tools"]
+                else ["Nenhuma ferramenta de criação ou personalização pelo usuário"]
             ),
             recomendacoes=(
-                ["Add code editor, content builder, or customization tools"]
+                [
+                    "Adicionar editor de código, construtor de conteúdo ou ferramentas de "
+                    "personalização"
+                ]
                 if not has_creativity
                 else []
             ),
@@ -263,17 +268,19 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd4_ownership_possession",
-            heuristica_nome="Ownership & Possession",
+            heuristica_nome="Propriedade e posse (Octalysis CD4)",
             categoria="gamificacao",
             cumprida=has_ownership,
             score=1.0 if has_ownership else 0.0,
             evidencias=(
-                ["Profile/ownership elements found"]
+                ["Elementos de perfil ou posse encontrados"]
                 if has_ownership
-                else ["No profile, avatar, or collection elements"]
+                else ["Nenhum elemento de perfil, avatar ou coleção"]
             ),
             recomendacoes=(
-                ["Add user profile, avatar, inventory, or collection showcase"]
+                [
+                    "Adicionar perfil do usuário, avatar, inventário ou vitrine de coleção"
+                ]
                 if not has_ownership
                 else []
             ),
@@ -309,17 +316,17 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd5_social_influence",
-            heuristica_nome="Social Influence & Relatedness",
+            heuristica_nome="Influência social e pertencimento (Octalysis CD5)",
             categoria="gamificacao",
             cumprida=has_social,
             score=1.0 if has_social else 0.0,
             evidencias=(
-                ["Social features found"]
+                ["Recursos sociais encontrados"]
                 if has_social
-                else ["No social or competitive elements"]
+                else ["Nenhum elemento social ou competitivo"]
             ),
             recomendacoes=(
-                ["Add leaderboards, teams, sharing, mentorship, or chat"]
+                ["Adicionar rankings, equipes, compartilhamento, mentoria ou chat"]
                 if not has_social
                 else []
             ),
@@ -372,17 +379,20 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd6_scarcity_impatience",
-            heuristica_nome="Scarcity & Impatience",
+            heuristica_nome="Escassez e impaciência (Octalysis CD6)",
             categoria="gamificacao",
             cumprida=has_scarcity,
             score=1.0 if has_scarcity else 0.0,
             evidencias=(
-                ["Scarcity/time-limited elements found"]
+                ["Elementos de escassez ou tempo limitado encontrados"]
                 if has_scarcity
-                else ["No scarcity or time-limited elements"]
+                else ["Nenhum elemento de escassez ou tempo limitado"]
             ),
             recomendacoes=(
-                ["Add limited-time events, exclusive content, or countdown timers"]
+                [
+                    "Adicionar eventos por tempo limitado, conteúdo exclusivo ou contagens "
+                    "regressivas"
+                ]
                 if not has_scarcity
                 else []
             ),
@@ -437,18 +447,19 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd7_unpredictability",
-            heuristica_nome="Unpredictability & Curiosity",
+            heuristica_nome="Imprevisibilidade e curiosidade (Octalysis CD7)",
             categoria="gamificacao",
             cumprida=has_curiosity,
             score=1.0 if has_curiosity else 0.0,
             evidencias=(
-                ["Random/mystery elements found"]
+                ["Elementos aleatórios ou de mistério encontrados"]
                 if has_curiosity
-                else ["No unpredictable or curiosity-driven elements"]
+                else ["Nenhum elemento imprevisível ou que desperte curiosidade"]
             ),
             recomendacoes=(
                 [
-                    "Add mystery boxes, random rewards, Easter eggs, or surprise mechanics"
+                    "Adicionar caixas-surpresa, recompensas aleatórias, easter eggs ou mecânicas "
+                    "de surpresa"
                 ]
                 if not has_curiosity
                 else []
@@ -497,18 +508,19 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="cd8_loss_avoidance",
-            heuristica_nome="Loss & Avoidance",
+            heuristica_nome="Perda e evitação (Octalysis CD8)",
             categoria="gamificacao",
             cumprida=has_loss_avoidance,
             score=1.0 if has_loss_avoidance else 0.0,
             evidencias=(
-                ["Streak/loss avoidance elements found"]
+                ["Elementos de sequência ou de evitação de perda encontrados"]
                 if has_loss_avoidance
-                else ["No streak or loss avoidance mechanics"]
+                else ["Nenhuma mecânica de sequência ou de evitação de perda"]
             ),
             recomendacoes=(
                 [
-                    "Add daily streaks, consecutive day rewards, or status decay mechanics"
+                    "Adicionar sequências diárias, recompensas por dias consecutivos ou perda de "
+                    "status por inatividade"
                 ]
                 if not has_loss_avoidance
                 else []
@@ -947,17 +959,20 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="g11_level_progression",
-            heuristica_nome="Level Progression System",
+            heuristica_nome="Sistema de progressão por níveis",
             categoria="gamificacao",
             cumprida=has_level,
             score=1.0 if has_level else 0.0,
             evidencias=(
-                ["Level progression elements found"]
+                ["Elementos de progressão por níveis encontrados"]
                 if has_level
-                else ["No level or rank progression system"]
+                else ["Nenhum sistema de progressão por nível ou patente"]
             ),
             recomendacoes=(
-                ["Add level-up indicators, XP bars, or rank progression tracking"]
+                [
+                    "Adicionar indicadores de subida de nível, barras de XP ou acompanhamento de "
+                    "progressão"
+                ]
                 if not has_level
                 else []
             ),
@@ -989,17 +1004,17 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="g12_achievement_badge",
-            heuristica_nome="Achievement Badge System",
+            heuristica_nome="Sistema de conquistas (badges)",
             categoria="gamificacao",
             cumprida=has_badge,
             score=1.0 if has_badge else 0.0,
             evidencias=(
-                ["Badge/achievement elements found"]
+                ["Elementos de badge ou conquista encontrados"]
                 if has_badge
-                else ["No badge or achievement collection system"]
+                else ["Nenhum sistema de coleção de badges ou conquistas"]
             ),
             recomendacoes=(
-                ["Add achievement badges, trophies, or visible badge collection"]
+                ["Adicionar badges de conquista, troféus ou coleção visível de badges"]
                 if not has_badge
                 else []
             ),
@@ -1031,17 +1046,19 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="g13_competitive_leaderboard",
-            heuristica_nome="Competitive Leaderboard",
+            heuristica_nome="Ranking competitivo",
             categoria="gamificacao",
             cumprida=has_leaderboard,
             score=1.0 if has_leaderboard else 0.0,
             evidencias=(
-                ["Leaderboard elements found"]
+                ["Elementos de ranking encontrados"]
                 if has_leaderboard
-                else ["No competitive leaderboard or ranking"]
+                else ["Nenhum ranking ou placar competitivo"]
             ),
             recomendacoes=(
-                ["Add leaderboards, top player rankings, or competitive positioning"]
+                [
+                    "Adicionar rankings, lista dos melhores estudantes ou posição competitiva"
+                ]
                 if not has_leaderboard
                 else []
             ),
@@ -1073,17 +1090,20 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="g14_mastery_path",
-            heuristica_nome="Mastery Path / Skill Tree",
+            heuristica_nome="Trilha de maestria (árvore de habilidades)",
             categoria="gamificacao",
             cumprida=has_mastery,
             score=1.0 if has_mastery else 0.0,
             evidencias=(
-                ["Skill tree or mastery path elements found"]
+                ["Elementos de árvore de habilidades ou trilha de maestria encontrados"]
                 if has_mastery
-                else ["No skill tree or mastery progression"]
+                else ["Nenhuma árvore de habilidades ou progressão de maestria"]
             ),
             recomendacoes=(
-                ["Add skill trees, mastery paths, or visual skill progression maps"]
+                [
+                    "Adicionar árvores de habilidades, trilhas de maestria ou mapas visuais de "
+                    "progressão"
+                ]
                 if not has_mastery
                 else []
             ),
@@ -1115,18 +1135,19 @@ class GamificationAnalyzer:
 
         return EvaluationResult(
             heuristica_id="g15_streak_maintenance",
-            heuristica_nome="Streak Maintenance",
+            heuristica_nome="Manutenção de sequência (streak)",
             categoria="gamificacao",
             cumprida=has_streak,
             score=1.0 if has_streak else 0.0,
             evidencias=(
-                ["Streak/consecutive day elements found"]
+                ["Elementos de sequência de dias consecutivos encontrados"]
                 if has_streak
-                else ["No streak or consecutive day mechanics"]
+                else ["Nenhuma mecânica de sequência de dias consecutivos"]
             ),
             recomendacoes=(
                 [
-                    "Add daily streaks, consecutive day counters, or habit formation mechanics"
+                    "Adicionar sequências diárias, contadores de dias consecutivos ou mecânicas "
+                    "de formação de hábito"
                 ]
                 if not has_streak
                 else []
