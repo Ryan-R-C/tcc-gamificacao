@@ -2,14 +2,14 @@
 
 Rules for every coding agent (Claude Code, Codex, Cursor and others) and for human contributors. This file is the single source of the rules; `CLAUDE.md` imports it and only adds Claude Code notes.
 
-Goal: undergraduate thesis (TCC) for UNINTER. A PRISMA systematic literature review plus a command-line tool that statically evaluates the HTML of gamified learning platforms against Nielsen (H1–H10), WCAG 2.1 (A1–D2), gamification (G1–G10) and UDL (E1–E3) heuristics.
+Goal: undergraduate thesis (TCC) for UNINTER. A PRISMA systematic literature review plus a command-line tool that statically evaluates the HTML of gamified learning platforms against Nielsen (H1–H10), WCAG 2.1 (A1–D2), gamification (G1–G15, CD1–CD8) and UDL (E1–E3) heuristics.
 
 ## Map
 
 - `docs/heuristicas.md`, `docs/metodologia.md`, `docs/protocolo_prisma.md`, `docs/templates_extracao.md`: the thesis plan and the source of truth for scope. Written in Portuguese.
 - `docs/STATUS.md`: today's state and next steps, at most 30 lines. Read it before any task.
 - `src/cli.py`: subcommands `avaliar` and `recomendar`. Run as `python -m src.cli` or `tcc-avaliar` (entry point in `setup.py`).
-- `src/analyzers/`: `usability.py` (H1–H10), `accessibility.py` (A1, B1, C1, D1), `gamification.py` (G1–G10 as in `heuristics.yaml`, plus Octalysis cd1–cd8 and old g11–g15), `content.py` (E1–E3). 40 checks in total.
+- `src/analyzers/`: `usability.py` (H1–H10), `accessibility.py` (A1–D2), `gamification.py` (G1–G15 and Octalysis CD1–CD8), `content.py` (E1–E3). 44 checks in total, one per entry of `heuristics.yaml`.
 - `src/reporters/`: `html_report.py` (HTML, JSON, Markdown and CSV reporters), `recommendations.py` and `comparison.py`.
 - `src/metrics/scorecard.py`: the weighted scorecard of `docs/metodologia.md` §8.
 - `src/models/`: `heuristic.py` and `result.py` (dataclasses for results and the report).
@@ -90,5 +90,4 @@ State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the d
 
 ## Known gaps
 
-- Accessibility covers only A1, B1, C1 and D1 of A1–D2.
 - `src/metrics/engagement.py` and `retention.py` are future work, outside the tool and the methodology (owner decision of 2026-12-31): keep them, do not wire them into the CLI or the scorecard. `tests/unit/test_docs_alignment.py` checks that nothing imports them.
