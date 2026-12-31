@@ -1,10 +1,10 @@
 # Project status
 
-Updated 2026-12-30. At most 30 lines.
+Updated 2026-12-31. At most 30 lines.
 
 ## On main
 
-- Checks: Nielsen H1–H10, WCAG A1/B1/C1/D1, gamification G1–G10 aligned with `heuristics.yaml`, plus Octalysis cd1–cd8 and old g11–g15, and UDL E1–E3 (40 results). 231 tests pass; pylint (all but the design metrics in `.pylintrc`), black and mypy are clean; CI (tests 3.10–3.12, lint) runs on every PR.
+- Checks: Nielsen H1–H10, WCAG A1/B1/C1/D1, gamification G1–G10 aligned with `heuristics.yaml`, plus Octalysis cd1–cd8 and old g11–g15, and UDL E1–E3 (40 results). 236 tests pass; pylint (all but the design metrics in `.pylintrc`), black and mypy are clean; CI (tests 3.10–3.12, lint) runs on every PR.
 - `avaliar --config` loads `heuristics.yaml` (severity and name); `--formato` adds `csv`; reports show the weighted scorecard of `docs/metodologia.md` §8; `--categorias` defaults to all four.
 - README has English diagrams of the tool and the PRISMA protocol (#29, #30).
 - `recomendar` groups recommendations by priority (`RecommendationEngine`) and shows the scorecard.
@@ -12,7 +12,7 @@ Updated 2026-12-30. At most 30 lines.
 
 ## Open PRs (stack, all with base `main`; merge in this order)
 
-- #31 small pylint C/R fixes ← #32 stable order of the report recommendations ← #33 lines over 100 characters ← #34 `.pylintrc` and full pylint in CI, and this STATUS.
+- #35 split `avaliar()` into tested steps ← #36 split `extract_study_info`, and this STATUS. Each re-enables one pylint design check.
 
 ## Owner decisions
 
@@ -26,4 +26,4 @@ Updated 2026-12-30. At most 30 lines.
 ## Next steps (no owner decision needed)
 
 1. Once the owner decides on items 1, 3, 4 and 5 above, one small PR each.
-2. Design metrics turned off in `.pylintrc`: split `avaliar()` (79 statements) and `gamification.py` (1135 lines), then re-enable the checks one by one.
+2. Design checks still off in `.pylintrc`: too-many-arguments/locals (mostly the metrics modules of item 5 and the 13-argument helper in `gamification.py`), too-many-instance-attributes (dataclasses), too-few-public-methods, too-many-lines (`gamification.py`, 1135; smaller once item 1 is decided) and duplicate-code. Re-enable one per PR.
