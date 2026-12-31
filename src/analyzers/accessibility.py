@@ -62,6 +62,40 @@ def _tem_controle_de_tempo(soup) -> bool:
 MUDANCA_DE_CONTEXTO = re.compile(r"location|\.submit\(|window\.open|\.href\s*=")
 
 
+# Interface components that need a name, role and value (WCAG 4.1.2).
+COMPONENTES_INTERATIVOS = (
+    "button, a[href], input, select, textarea, [role=button], [role=link], "
+    "[role=checkbox], [role=switch], [role=radio], [role=tab], [role=menuitem], "
+    "[role=slider], [role=textbox], [role=combobox]"
+)
+
+# ARIA state each custom role must declare.
+ESTADO_OBRIGATORIO = {
+    "checkbox": "aria-checked",
+    "switch": "aria-checked",
+    "radio": "aria-checked",
+    "slider": "aria-valuenow",
+}
+
+
+def _tem_nome_acessivel(componente) -> bool:
+    """True when a component has an accessible name."""
+    if any(componente.get(attr) for attr in ("aria-label", "aria-labelledby", "title")):
+        return True
+    if componente.name in ("input", "select", "textarea"):
+        if componente.name == "input" and str(componente.get("type") or "") == "image":
+            return bool(componente.get("alt"))
+        rotulados = {
+            label.get("for")
+            for label in componente.find_parents()[-1].find_all("label")
+            if label.get("for")
+        }
+        return _tem_rotulo(componente, rotulados)
+    if componente.get_text(strip=True):
+        return True
+    return any(img.get("alt") for img in componente.find_all("img"))
+
+
 class AccessibilityAnalyzer:
     """Analisador de heurísticas de acessibilidade conforme WCAG 2.1."""
 
@@ -92,6 +126,9 @@ class AccessibilityAnalyzer:
 
         # D1: Compatibilidade com tecnologias assistivas (landmarks)
         results.append(self._check_landmarks(html_files))
+
+        # D2: Nome, função e valor dos componentes (tecnologias assistivas)
+        results.append(self._check_name_role_value(html_files))
 
         return [r for r in results if r is not None]
 
@@ -395,6 +432,59 @@ class AccessibilityAnalyzer:
             ),
             severidade="media",
             wcag_criterio="3.2.1 - 3.2.5",
+        )
+
+    def _check_name_role_value(self, html_files: List) -> Optional[EvaluationResult]:
+        """Verifica nome, função e valor dos componentes de interface (WCAG 4.1.2)."""
+        sem_nome = 0
+        sem_estado: List[str] = []
+        total = 0
+
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            for componente in soup.select(COMPONENTES_INTERATIVOS):
+                if componente.name == "input" and str(
+                    componente.get("type") or ""
+                ).lower() in ("hidden", "submit", "reset", "button"):
+                    continue
+                total += 1
+                if not _tem_nome_acessivel(componente):
+                    sem_nome += 1
+                role = str(componente.get("role") or "")
+                atributo = ESTADO_OBRIGATORIO.get(role)
+                if atributo and not componente.get(atributo):
+                    sem_estado.append(f'role="{role}" sem {atributo}')
+
+        evidencias = []
+        if sem_nome:
+            evidencias.append(f"{sem_nome} componentes sem nome acessível de {total}")
+        if sem_estado:
+            evidencias.append(
+                f"{len(sem_estado)} componentes sem estado ARIA: "
+                f"{', '.join(sorted(set(sem_estado)))}"
+            )
+        problemas = sem_nome + len(sem_estado)
+        cumprida = problemas == 0
+        return EvaluationResult(
+            heuristica_id="d2_tecnologias_assistivas",
+            heuristica_nome="Compatibilidade com tecnologias assistivas",
+            categoria="acessibilidade",
+            cumprida=cumprida,
+            score=1.0 if cumprida else max(0.0, 1.0 - problemas / max(total, 1)),
+            evidencias=evidencias
+            or [
+                f"Todos os {total} componentes interativos têm nome e estado acessíveis"
+            ],
+            recomendacoes=(
+                []
+                if cumprida
+                else [
+                    "Dar nome acessível a botões, links e campos (texto, aria-label ou "
+                    "alt da imagem) e declarar o estado ARIA dos roles personalizados"
+                ]
+            ),
+            severidade="alta",
+            wcag_criterio="4.1.2",
         )
 
     def _check_landmarks(self, html_files: List) -> Optional[EvaluationResult]:

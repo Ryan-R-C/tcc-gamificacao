@@ -212,3 +212,55 @@ def test_c2_navegacao_em_ordem_diferente(tmp_path):
 
 def test_c2_plataforma_de_exemplo_cumpre():
     assert exemplo()[C2].cumprida is True
+
+
+# D2 - compatible with assistive technologies (WCAG 4.1.2)
+
+D2 = "d2_tecnologias_assistivas"
+
+
+def test_d2_metadados():
+    r = exemplo()[D2]
+    assert r.heuristica_nome == "Compatibilidade com tecnologias assistivas"
+    assert r.severidade == "alta"
+    assert r.wcag_criterio == "4.1.2"
+
+
+def test_d2_cumprida_com_nome_funcao_e_valor(tmp_path):
+    r = analisar(
+        tmp_path,
+        pagina(
+            "<button>Enviar</button><a href='a.html'>Início</a>"
+            '<button aria-label="Fechar">×</button>'
+            "<a href='p.html'><img src='p.png' alt='Perfil'></a>"
+            '<input type="submit" value="Salvar"><label>Nome <input></label>'
+            '<div role="checkbox" aria-checked="false" tabindex="0">Lembrar</div>'
+            '<div role="slider" aria-valuenow="3" aria-label="Nível"></div>'
+        ),
+    )[D2]
+    assert r.cumprida is True, r.evidencias
+    assert r.score == 1.0
+
+
+@pytest.mark.parametrize(
+    "corpo,trecho",
+    [
+        ("<button></button>", "sem nome acessível"),
+        ("<a href='x.html'><img src='x.png'></a>", "sem nome acessível"),
+        ('<input type="image" src="ok.png">', "sem nome acessível"),
+        ('<div role="button"></div>', "sem nome acessível"),
+        ('<div role="checkbox">Lembrar</div>', "aria-checked"),
+        ('<div role="switch" aria-label="Som"></div>', "aria-checked"),
+        ('<div role="slider" aria-label="Nível"></div>', "aria-valuenow"),
+    ],
+)
+def test_d2_nao_cumprida(tmp_path, corpo, trecho):
+    r = analisar(tmp_path, pagina(corpo))[D2]
+    assert r.cumprida is False
+    assert r.score < 1.0
+    assert any(trecho in e for e in r.evidencias), r.evidencias
+    assert r.recomendacoes
+
+
+def test_d2_plataforma_de_exemplo_cumpre():
+    assert exemplo()[D2].cumprida is True, exemplo()[D2].evidencias
