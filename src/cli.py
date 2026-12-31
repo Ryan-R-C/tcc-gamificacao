@@ -50,6 +50,141 @@ CATEGORY_ANALYZERS: Dict[str, Tuple[type, str]] = {
 }
 
 
+def _aplicar_config(resultados: List[EvaluationResult], config: str) -> List[str]:
+    """Apply severity and name from heuristics.yaml in place.
+
+    Returns:
+        The ids of the results that have no entry in the file.
+    """
+    heuristicas = carregar_heuristicas(config)
+    print(f"⚙️  Configuração carregada: {config} ({len(heuristicas)} heurísticas)")
+    sem_config = []
+    for r in resultados:
+        h = heuristicas.get(r.heuristica_id)
+        if h is None:
+            sem_config.append(r.heuristica_id)
+            continue
+        r.severidade = h.severidade
+        r.heuristica_nome = h.nome
+    if sem_config:
+        print(
+            f"⚠️  {len(sem_config)} heurística(s) sem entrada em {config} "
+            f"(severidade padrão mantida): {', '.join(sem_config)}"
+        )
+    return sem_config
+
+
+def _filtrar_severidade(
+    resultados: List[EvaluationResult], severidade_minima: str
+) -> List[EvaluationResult]:
+    """Keep the results whose severity is at least severidade_minima."""
+    min_level = SEVERITY_ORDER.get(severidade_minima.lower(), 0)
+    return [
+        r
+        for r in resultados
+        if SEVERITY_ORDER.get(r.severidade.lower(), 0) >= min_level
+    ]
+
+
+def _agrupar_por_categoria(resultados: List[EvaluationResult]) -> Dict[str, dict]:
+    """Count results and met heuristics per category, with the mean score in %."""
+    por_categoria: Dict[str, dict] = {}
+    for r in resultados:
+        dados = por_categoria.setdefault(
+            r.categoria, {"total": 0, "cumpridas": 0, "score_medio": 0.0}
+        )
+        dados["total"] += 1
+        if r.cumprida:
+            dados["cumpridas"] += 1
+        dados["score_medio"] += r.score
+    for dados in por_categoria.values():
+        n = dados["total"]
+        dados["score_medio"] = (dados["score_medio"] / n * 100) if n > 0 else 0.0
+    return por_categoria
+
+
+def _recomendacoes_unicas(resultados: List[EvaluationResult]) -> List[str]:
+    """Recommendations of the unmet heuristics, without repeats, in first-seen order."""
+    return list(
+        dict.fromkeys(
+            rec for r in resultados if not r.cumprida for rec in r.recomendacoes
+        )
+    )
+
+
+REPORTERS = {
+    "html": HTMLReporter,
+    "json": JSONReporter,
+    "markdown": MarkdownReporter,
+    "csv": CSVReporter,
+}
+
+
+def _criar_reporter(formato: str) -> BaseReporter:
+    """Return the reporter for formato; ValueError for an unknown one."""
+    if formato not in REPORTERS:
+        raise ValueError(f"Formato não suportado: {formato}")
+    return REPORTERS[formato]()
+
+
+def _executar_analisadores(
+    plataforma: str, categorias: List[str]
+) -> List[EvaluationResult]:
+    """Scan the platform files and run the analyzers of the chosen categories."""
+    scraper = PlatformScraper(plataforma)
+    resumo = scraper.summary()
+    print(
+        f"📁 Arquivos encontrados: {resumo['total']} "
+        f"(HTML: {resumo['html_files']}, JS: {resumo['js_files']}, "
+        f"CSS: {resumo['css_files']}, JSON: {resumo['json_files']})"
+    )
+    html_files = scraper.get_all_html_files()
+    if not html_files:
+        print("⚠️  Nenhum arquivo HTML encontrado na plataforma.")
+        html_files = []
+
+    resultados: List[EvaluationResult] = []
+    for cat, (analyzer_cls, msg) in CATEGORY_ANALYZERS.items():
+        if cat not in categorias:
+            continue
+        print(msg)
+        resultados.extend(analyzer_cls(scraper).analyze_all(html_files))
+    return resultados
+
+
+def _montar_relatorio(
+    plataforma: str, resultados: List[EvaluationResult]
+) -> EvaluationReport:
+    """Build the report (statistics, recommendations and scorecard) and print a summary."""
+    total = len(resultados)
+    cumpridas = sum(1 for r in resultados if r.cumprida)
+    score_geral = (sum(r.score for r in resultados) / total * 100) if total > 0 else 0.0
+
+    report = EvaluationReport(
+        plataforma=plataforma,
+        data_avaliacao=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        total_heuristicas=total,
+        heuristicas_cumpridas=cumpridas,
+        score_geral=round(score_geral, 2),
+        resultados=resultados,
+        por_categoria=_agrupar_por_categoria(resultados),
+        recomendacoes=_recomendacoes_unicas(resultados),
+    )
+
+    print("\n✅ Avaliação concluída!")
+    print(f"   Score geral: {score_geral:.1f}%")
+    print(f"   Heurísticas cumpridas: {cumpridas}/{total}")
+    print(f"   Classificação (média simples): {report.classificacao}")
+    scorecard = calcular_scorecard(resultados).to_dict()
+    report.scorecard = scorecard
+    score_final = scorecard["score_final"]
+    print(
+        f"   Scorecard: {'sem dados' if score_final is None else f'{score_final:.1f}%'} "
+        f"({scorecard['classificacao']})"
+    )
+    return report
+
+
 def avaliar(
     plataforma: str,
     config: Optional[str] = None,
@@ -77,134 +212,25 @@ def avaliar(
         EvaluationReport: Complete evaluation report.
     """
     print(f"🔍 Iniciando avaliação da plataforma: {plataforma}")
-
-    # 1. Inicializar scraper
-    scraper = PlatformScraper(plataforma)
-    resumo = scraper.summary()
-    print(
-        f"📁 Arquivos encontrados: {resumo['total']} "
-        f"(HTML: {resumo['html_files']}, JS: {resumo['js_files']}, "
-        f"CSS: {resumo['css_files']}, JSON: {resumo['json_files']})"
-    )
-
-    html_files = scraper.get_all_html_files()
-    if not html_files:
-        print("⚠️  Nenhum arquivo HTML encontrado na plataforma.")
-        html_files = []
-
-    # 2. Determinar categorias a avaliar
     if categorias is None:
         categorias = ["usabilidade", "acessibilidade", "gamificacao", "educacional"]
+    # Fail on an unknown format before the (slower) analysis runs.
+    reporter = _criar_reporter(formato)
 
-    # 3. Executar analisadores
-    resultados: List[EvaluationResult] = []
-    for cat, (analyzer_cls, msg) in CATEGORY_ANALYZERS.items():
-        if cat not in categorias:
-            continue
-        print(msg)
-        analyzer = analyzer_cls(scraper)
-        resultados.extend(analyzer.analyze_all(html_files))
-
-    # 3b. Apply severity and name from heuristics.yaml, when given
+    resultados = _executar_analisadores(plataforma, categorias)
     if config:
-        heuristicas = carregar_heuristicas(config)
-        print(f"⚙️  Configuração carregada: {config} ({len(heuristicas)} heurísticas)")
-        sem_config = []
-        for r in resultados:
-            h = heuristicas.get(r.heuristica_id)
-            if h is None:
-                sem_config.append(r.heuristica_id)
-                continue
-            r.severidade = h.severidade
-            r.heuristica_nome = h.nome
-        if sem_config:
-            print(
-                f"⚠️  {len(sem_config)} heurística(s) sem entrada em {config} "
-                f"(severidade padrão mantida): {', '.join(sem_config)}"
-            )
-
-    # 4. Filtrar por severidade mínima se especificado
+        _aplicar_config(resultados, config)
     if severidade_minima:
-        min_level = SEVERITY_ORDER.get(severidade_minima.lower(), 0)
-        resultados = [
-            r
-            for r in resultados
-            if SEVERITY_ORDER.get(r.severidade.lower(), 0) >= min_level
-        ]
+        resultados = _filtrar_severidade(resultados, severidade_minima)
 
-    # 5. Calcular estatísticas
-    total = len(resultados)
-    cumpridas = sum(1 for r in resultados if r.cumprida)
-    score_geral = (sum(r.score for r in resultados) / total * 100) if total > 0 else 0.0
-
-    # Agrupar por categoria
-    por_categoria: dict = {}
-    for r in resultados:
-        cat = r.categoria
-        if cat not in por_categoria:
-            por_categoria[cat] = {"total": 0, "cumpridas": 0, "score_medio": 0.0}
-        por_categoria[cat]["total"] += 1
-        if r.cumprida:
-            por_categoria[cat]["cumpridas"] += 1
-        por_categoria[cat]["score_medio"] += r.score
-
-    for dados in por_categoria.values():
-        n = dados["total"]
-        dados["score_medio"] = (dados["score_medio"] / n * 100) if n > 0 else 0.0
-
-    # 6. Gerar recomendações
-    recomendacoes = []
-    for r in resultados:
-        if not r.cumprida:
-            recomendacoes.extend(r.recomendacoes)
-    recomendacoes = list(dict.fromkeys(recomendacoes))  # dedupe, keep order
-
-    # 7. Criar relatório
-    report = EvaluationReport(
-        plataforma=plataforma,
-        data_avaliacao=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        total_heuristicas=total,
-        heuristicas_cumpridas=cumpridas,
-        score_geral=round(score_geral, 2),
-        resultados=resultados,
-        por_categoria=por_categoria,
-        recomendacoes=recomendacoes,
-    )
-
-    print("\n✅ Avaliação concluída!")
-    print(f"   Score geral: {score_geral:.1f}%")
-    print(f"   Heurísticas cumpridas: {cumpridas}/{total}")
-    print(f"   Classificação (média simples): {report.classificacao}")
-    scorecard = calcular_scorecard(resultados).to_dict()
-    report.scorecard = scorecard
-    score_final = scorecard["score_final"]
-    print(
-        f"   Scorecard: {'sem dados' if score_final is None else f'{score_final:.1f}%'} "
-        f"({scorecard['classificacao']})"
-    )
-
-    # 8. Gerar relatório de saída
-    reporter: BaseReporter
-    if formato == "html":
-        reporter = HTMLReporter()
-    elif formato == "json":
-        reporter = JSONReporter()
-    elif formato == "markdown":
-        reporter = MarkdownReporter()
-    elif formato == "csv":
-        reporter = CSVReporter()
-    else:
-        raise ValueError(f"Formato não suportado: {formato}")
-
+    report = _montar_relatorio(plataforma, resultados)
     reporter.generate(report, output)
     print(f"📄 Relatório salvo em: {output}")
 
     if gerar_recomendacoes_texto:
-        engine = RecommendationEngine(report)
-        texto_recs = engine.gerar_texto()
         recs_output = output.rsplit(".", 1)[0] + "_recomendacoes.md"
         with open(recs_output, "w", encoding="utf-8") as f:
-            f.write(texto_recs)
+            f.write(RecommendationEngine(report).gerar_texto())
         print(f"📋 Recomendações salvas em: {recs_output}")
 
     return report
