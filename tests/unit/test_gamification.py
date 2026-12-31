@@ -267,3 +267,21 @@ def test_g1_meta_exige_palavra_inteira(tmp_path):
 def test_g1_meta_como_palavra_cumpre(tmp_path):
     r = analisar(tmp_path, '<div class="meta-diaria">x</div>')["g1_clareza_objetivos"]
     assert r.cumprida is True
+
+
+INGLES = re.compile(r"\b(found|No|Add|elements|or)\b")
+
+
+def test_cd_e_g11_a_g15_em_portugues_com_o_nome_do_yaml(tmp_path):
+    with open(YAML_PATH, encoding="utf-8") as f:
+        gam = yaml.safe_load(f)["heuristicas"]["gamificacao"]
+    for corpo in (
+        PAGINA_VAZIA,
+        '<div class="level badge ranking streak avatar">x</div>',
+    ):
+        resultados = analisar(tmp_path, corpo)
+        for hid in KEPT_IDS:
+            r = resultados[hid]
+            assert r.heuristica_nome == gam[hid]["nome"], hid
+            for texto in r.evidencias + r.recomendacoes:
+                assert not INGLES.search(texto), (hid, texto)
