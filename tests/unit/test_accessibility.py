@@ -87,3 +87,73 @@ def test_a2_tabela_de_layout_nao_precisa_de_cabecalho(tmp_path):
 
 def test_a2_plataforma_de_exemplo_cumpre():
     assert exemplo()[A2].cumprida is True
+
+
+# B2 - enough time (WCAG 2.2.1)
+
+B2 = "b2_tempo_suficiente"
+
+
+def test_b2_metadados():
+    r = exemplo()[B2]
+    assert r.heuristica_nome == "Tempo suficiente para ler e usar conteúdo"
+    assert r.severidade == "alta"
+    assert r.wcag_criterio == "2.2.1"
+
+
+def test_b2_sem_limite_de_tempo_cumpre(tmp_path):
+    r = analisar(tmp_path, pagina("<h1>Quiz</h1>"))[B2]
+    assert r.cumprida is True
+    assert r.score == 1.0
+    assert any("Nenhum limite de tempo" in e for e in r.evidencias)
+
+
+@pytest.mark.parametrize(
+    "timer",
+    [
+        '<div class="timer">00:30</div>',
+        '<span data-timer="60">60</span>',
+        '<p class="countdown">5</p>',
+    ],
+)
+@pytest.mark.parametrize(
+    "controle",
+    [
+        "<button>Pausar</button>",
+        '<button aria-label="Mais tempo">+</button>',
+        "<a href='#'>Desativar cronômetro</a>",
+        '<button data-timer-controle="estender">+30s</button>',
+    ],
+)
+def test_b2_cronometro_com_controle_cumpre(tmp_path, timer, controle):
+    r = analisar(tmp_path, pagina(timer + controle))[B2]
+    assert r.cumprida is True, (timer, controle)
+
+
+@pytest.mark.parametrize(
+    "corpo,head",
+    [
+        ('<div class="timer">00:30</div><button>Enviar</button>', ""),
+        ("<p>Placar</p>", '<meta http-equiv="refresh" content="30">'),
+        ("<p>Placar</p>", '<meta http-equiv="Refresh" content="5; url=fim.html">'),
+    ],
+)
+def test_b2_limite_sem_controle_nao_cumpre(tmp_path, corpo, head):
+    r = analisar(tmp_path, pagina(corpo, head))[B2]
+    assert r.cumprida is False
+    assert r.score < 1.0
+    assert r.evidencias and r.recomendacoes
+
+
+def test_b2_redirecionamento_imediato_nao_e_limite(tmp_path):
+    head = '<meta http-equiv="refresh" content="0; url=novo.html">'
+    assert analisar(tmp_path, pagina("<p>x</p>", head))[B2].cumprida is True
+
+
+def test_b2_score_pela_fracao_de_paginas(tmp_path):
+    r = analisar(
+        tmp_path,
+        pagina('<div class="timer">1</div>'),
+        pagina('<div class="timer">1</div><button>Pausar</button>'),
+    )[B2]
+    assert r.score == 0.5

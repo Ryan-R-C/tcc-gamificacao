@@ -1,5 +1,6 @@
 """Analisadores de heurísticas de acessibilidade (WCAG 2.1)."""
 
+import re
 from typing import List, Optional
 
 from src.models.result import EvaluationResult
@@ -16,6 +17,45 @@ def _tem_rotulo(campo, rotulados) -> bool:
     if campo.find_parent("label"):
         return True
     return any(campo.get(attr) for attr in ("aria-label", "aria-labelledby", "title"))
+
+
+# Words that name a control over a time limit (pause, extend, turn off).
+CONTROLE_DE_TEMPO = re.compile(
+    r"paus|parar|estend|prorrog|mais tempo|desativ|ajust|pause|stop|extend",
+    re.IGNORECASE,
+)
+
+
+def _atualizacao_automatica(soup) -> Optional[str]:
+    """Delay in seconds of a meta refresh that is not an instant redirect."""
+    for meta in soup.find_all("meta"):
+        if str(meta.get("http-equiv", "")).lower() != "refresh":
+            continue
+        atraso = str(meta.get("content", "")).split(";", 1)[0].strip()
+        try:
+            if float(atraso) > 0:
+                return atraso
+        except ValueError:
+            continue
+    return None
+
+
+def _tem_controle_de_tempo(soup) -> bool:
+    """True when the page has a control to pause, extend or turn off a timer."""
+    if soup.select_one("[data-timer-controle]"):
+        return True
+    for controle in soup.find_all(["button", "a", "input"]):
+        texto = " ".join(
+            [
+                controle.get_text(" ", strip=True),
+                str(controle.get("aria-label") or ""),
+                str(controle.get("value") or ""),
+                str(controle.get("title") or ""),
+            ]
+        )
+        if CONTROLE_DE_TEMPO.search(texto):
+            return True
+    return False
 
 
 class AccessibilityAnalyzer:
@@ -36,6 +76,9 @@ class AccessibilityAnalyzer:
 
         # B1: Navegação por teclado
         results.append(self._check_keyboard_navigation(html_files))
+
+        # B2: Tempo suficiente (limites de tempo controláveis)
+        results.append(self._check_enough_time(html_files))
 
         # C1: Idioma da página
         results.append(self._check_page_language(html_files))
@@ -197,6 +240,61 @@ class AccessibilityAnalyzer:
             ),
             severidade="alta",
             wcag_criterio="2.1.1",
+        )
+
+    def _check_enough_time(self, html_files: List) -> Optional[EvaluationResult]:
+        """Verifica se limites de tempo podem ser controlados (WCAG 2.2.1)."""
+        paginas_com_limite = 0
+        problemas = []
+
+        for file_path in html_files:
+            soup = self.scraper.parse_html(file_path)
+            atualizacao = _atualizacao_automatica(soup)
+            cronometro = soup.select_one("[data-timer], .timer, .countdown")
+            if not atualizacao and not cronometro:
+                continue
+            paginas_com_limite += 1
+            if atualizacao:
+                problemas.append(
+                    f"{file_path.name}: atualização automática em {atualizacao} s "
+                    "(meta refresh)"
+                )
+            elif not _tem_controle_de_tempo(soup):
+                problemas.append(
+                    f"{file_path.name}: cronômetro sem controle para pausar, "
+                    "estender ou desativar"
+                )
+
+        cumprida = not problemas
+        if not paginas_com_limite:
+            evidencias = ["Nenhum limite de tempo encontrado"]
+        elif cumprida:
+            evidencias = [
+                f"{paginas_com_limite} páginas com cronômetro, todas com controle de tempo"
+            ]
+        else:
+            evidencias = problemas
+        return EvaluationResult(
+            heuristica_id="b2_tempo_suficiente",
+            heuristica_nome="Tempo suficiente para ler e usar conteúdo",
+            categoria="acessibilidade",
+            cumprida=cumprida,
+            score=(
+                1.0
+                if cumprida
+                else max(0.0, 1.0 - len(problemas) / max(paginas_com_limite, 1))
+            ),
+            evidencias=evidencias,
+            recomendacoes=(
+                []
+                if cumprida
+                else [
+                    "Permitir pausar, estender ou desativar cronômetros e evitar "
+                    "atualização automática da página (meta refresh)"
+                ]
+            ),
+            severidade="alta",
+            wcag_criterio="2.2.1",
         )
 
     def _check_page_language(self, html_files: List) -> Optional[EvaluationResult]:
