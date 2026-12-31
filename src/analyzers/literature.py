@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from bs4 import BeautifulSoup
 
@@ -37,44 +37,9 @@ class LiteratureAnalyzer:
             "conflitos": [],
         }
 
-        # Extract title
-        title_selectors = ["h1", "h2", ".title", ".article-title", "title"]
-        for selector in title_selectors:
-            element = soup.select_one(selector)
-            if element and element.get_text(strip=True):
-                info["titulo"] = element.get_text(strip=True)[:200]
-                break
-
-        # Extract year: citation meta tags first, since the first 19xx/20xx
-        # of the body text can be a count ("1999 records") or a grant number
-        for name in ("citation_publication_date", "citation_date"):
-            meta = soup.find("meta", attrs={"name": name})
-            content = meta.get("content") if meta else None
-            meta_year = re.search(
-                r"\b(?:19|20)\d{2}\b", content if isinstance(content, str) else ""
-            )
-            if meta_year:
-                info["ano"] = int(meta_year.group())
-                break
-        else:
-            year_match = re.search(r"\b(?:19|20)\d{2}\b", text)
-            if year_match:
-                info["ano"] = int(year_match.group())
-
-        # Extract journal
-        journal_selectors = [
-            ".journal",
-            ".publication",
-            'meta[name="citation_journal_title"]',
-        ]
-        for selector in journal_selectors:
-            element = soup.select_one(selector)
-            if element:
-                # Meta tags carry the value in the content attribute, not text
-                journal = element.get("content") or element.get_text(strip=True)
-                if journal:
-                    info["journal"] = journal[:150]
-                    break
+        info["titulo"] = self._extract_title(soup)
+        info["ano"] = self._extract_year(soup, text)
+        info["journal"] = self._extract_journal(soup)
 
         # Extract design/methodology
         design_keywords = [
@@ -137,6 +102,49 @@ class LiteratureAnalyzer:
                     info["conflitos"].append(snippet)
 
         return info
+
+    @staticmethod
+    def _extract_title(soup: BeautifulSoup) -> str:
+        """First non-empty heading or title, up to 200 characters."""
+        for selector in ["h1", "h2", ".title", ".article-title", "title"]:
+            element = soup.select_one(selector)
+            if element and element.get_text(strip=True):
+                return element.get_text(strip=True)[:200]
+        return ""
+
+    @staticmethod
+    def _extract_year(soup: BeautifulSoup, text: str) -> Optional[int]:
+        """Publication year.
+
+        Citation meta tags come first, since the first 19xx/20xx of the body
+        text can be a count ("1999 records") or a grant number.
+        """
+        for name in ("citation_publication_date", "citation_date"):
+            meta = soup.find("meta", attrs={"name": name})
+            content = meta.get("content") if meta else None
+            meta_year = re.search(
+                r"\b(?:19|20)\d{2}\b", content if isinstance(content, str) else ""
+            )
+            if meta_year:
+                return int(meta_year.group())
+        year_match = re.search(r"\b(?:19|20)\d{2}\b", text)
+        return int(year_match.group()) if year_match else None
+
+    @staticmethod
+    def _extract_journal(soup: BeautifulSoup) -> str:
+        """Journal name, up to 150 characters."""
+        for selector in [
+            ".journal",
+            ".publication",
+            'meta[name="citation_journal_title"]',
+        ]:
+            element = soup.select_one(selector)
+            if element:
+                # Meta tags carry the value in the content attribute, not text
+                journal = element.get("content") or element.get_text(strip=True)
+                if journal:
+                    return str(journal)[:150]
+        return ""
 
     def parse_prisma_flow(self, html_content: str) -> Dict[str, int]:
         """Parse PRISMA flow diagram numbers: screening, eligibility, inclusion."""
