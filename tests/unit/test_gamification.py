@@ -71,7 +71,8 @@ POSITIVOS_TEXTO = {
 @pytest.fixture(scope="module")
 def heuristicas_gamificacao():
     with open(YAML_PATH, encoding="utf-8") as f:
-        return yaml.safe_load(f)["heuristicas"]["gamificacao"]
+        gam = yaml.safe_load(f)["heuristicas"]["gamificacao"]
+    return {hid: cfg for hid, cfg in gam.items() if G_PREFIX.match(hid)}
 
 
 def analisar_lista(tmp_path, corpo):
@@ -160,8 +161,35 @@ def _pares_seletor():
     return [
         (hid, seletor.strip())
         for hid, cfg in gam.items()
+        if G_PREFIX.match(hid)
         for seletor in cfg["seletor_css"].split(",")
     ]
+
+
+def _pares_seletor_complementares():
+    with open(YAML_PATH, encoding="utf-8") as f:
+        gam = yaml.safe_load(f)["heuristicas"]["gamificacao"]
+    return [
+        (hid, seletor.strip())
+        for hid, cfg in gam.items()
+        if hid in KEPT_IDS
+        for seletor in cfg["seletor_css"].split(",")
+    ]
+
+
+def test_yaml_tem_cd_e_g11_a_g15_com_a_severidade_do_codigo(tmp_path):
+    with open(YAML_PATH, encoding="utf-8") as f:
+        gam = yaml.safe_load(f)["heuristicas"]["gamificacao"]
+    resultados = analisar(tmp_path, PAGINA_VAZIA)
+    assert KEPT_IDS <= set(gam)
+    for hid in KEPT_IDS:
+        assert gam[hid]["severidade"] == resultados[hid].severidade, hid
+
+
+@pytest.mark.parametrize("hid,seletor", _pares_seletor_complementares())
+def test_seletores_do_yaml_de_cd_e_g11_a_g15_cumprem(tmp_path, hid, seletor):
+    r = analisar(tmp_path, elemento_para(seletor))[hid]
+    assert r.cumprida is True, seletor
 
 
 @pytest.mark.parametrize("hid,seletor", _pares_seletor())
@@ -176,7 +204,7 @@ def test_g6_nao_confunde_ajuda_generica(tmp_path):
     assert r["g6_clareza_mecanicas"].cumprida is False
 
 
-def test_avaliar_com_config_so_avisa_cd_e_g11_a_g15(tmp_path, capsys):
+def test_avaliar_com_config_nao_avisa_ids_sem_entrada(tmp_path, capsys):
     avaliar(
         str(EXEMPLO),
         config=str(YAML_PATH),
@@ -185,9 +213,7 @@ def test_avaliar_com_config_so_avisa_cd_e_g11_a_g15(tmp_path, capsys):
         categorias=["gamificacao"],
     )
     saida = capsys.readouterr().out
-    aviso = next(linha for linha in saida.splitlines() if "sem entrada" in linha)
-    sem_config = set(aviso.split(": ", 1)[1].split(", "))
-    assert sem_config == KEPT_IDS
+    assert "sem entrada" not in saida
 
 
 def test_mapa_de_palavras_chave_da_comparacao_usa_os_novos_ids(
