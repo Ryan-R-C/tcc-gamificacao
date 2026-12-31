@@ -42,7 +42,8 @@ tcc-gamificacao/
 │   ├── unit/
 │   └── integration/
 ├── .gitignore
-├── requirements.txt
+├── requirements.txt         # dependências da ferramenta
+├── requirements-dev.txt     # testes e lint (inclui requirements.txt)
 ├── setup.py
 └── README.md
 ```
@@ -64,7 +65,7 @@ source venv/bin/activate  # Linux/Mac
 venv\Scripts\activate     # Windows
 
 # Instalar dependências
-pip install -r requirements.txt
+pip install -r requirements.txt       # ou requirements-dev.txt, para testes e lint
 ```
 
 ### 2. Executar a Ferramenta de Avaliação

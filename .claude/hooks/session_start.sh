@@ -24,7 +24,7 @@ if [ "${dirty:-0}" != "0" ]; then
   echo "${dirty} file(s) with uncommitted changes (see git status)."
 fi
 if [ ! -d venv ] && [ ! -d .venv ] && [ -z "${VIRTUAL_ENV:-}" ]; then
-  echo "No venv found: python -m venv venv && source venv/bin/activate && pip install -r requirements.txt"
+  echo "No venv found: python -m venv venv && source venv/bin/activate && pip install -r requirements-dev.txt"
 fi
 echo
 if [ -f docs/STATUS.md ]; then

@@ -6,7 +6,11 @@ with open("README.md", "r", encoding="utf-8") as f:
     long_description = f.read()
 
 with open("requirements.txt", "r", encoding="utf-8") as f:
-    requirements = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+    requirements = [
+        line.split("#", 1)[0].strip()
+        for line in f
+        if line.split("#", 1)[0].strip()
+    ]
 
 setup(
     name="tcc-gamificacao",

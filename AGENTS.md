@@ -26,7 +26,7 @@ Python 3.10 or newer (the CI from PR #4 runs 3.10, 3.11 and 3.12). Run everythin
 ```bash
 # environment (Windows: venv\Scripts\activate)
 python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt plus pytest and the linters
 pip install -e .          # optional: adds the tcc-avaliar command
 
 # tests (the check CI and Trama run)
@@ -43,7 +43,7 @@ tcc-avaliar avaliar --plataforma exemplo_plataforma --output /tmp/relatorio.html
 python -m src.cli recomendar --resultado /tmp/relatorio.json --output /tmp/recomendacoes.md
 
 # lint, format and type check, pinned to the versions of the CI that arrives with PR #4
-pip install "pylint==3.3.*" "black==26.5.1" "mypy==2.3.1"
+# (installed by requirements-dev.txt)
 pylint src/ --disable=import-error
 black --check <files you touched>
 mypy src/ --ignore-missing-imports
@@ -53,7 +53,7 @@ Traps:
 
 - **Outputs.** Always pass `--output` outside the repository (`/tmp/...`). The defaults write `relatorio.html` or `recomendacoes.md` into the current folder, and those files are not ignored by git.
 
-State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the design metrics turned off in `.pylintrc`), `black --check src/ tests/` and `mypy src/ --ignore-missing-imports` are clean, and the CI from PR #4 runs them on every PR (mypy blocking since #24, pylint warnings since #28, pylint conventions with #34). The `black` in `requirements.txt` is unpinned: format only with black 26.5.1.
+State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the design metrics turned off in `.pylintrc`), `black --check src/ tests/` and `mypy src/ --ignore-missing-imports` are clean, and the CI from PR #4 runs them on every PR (mypy blocking since #24, pylint warnings since #28, pylint conventions with #34). Format only with black 26.5.1, the version pinned in `requirements-dev.txt`.
 
 ## Rules
 
@@ -61,7 +61,7 @@ State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the d
 - **Heuristic IDs.** `docs/heuristicas.md` uses `H1`, `A1`, `G10`, `E3`. The yaml and the code use `<id>_<slug>` in lower case with a Portuguese slug (`h1_visibilidade_estado`, `g10_personalizacao`); the prefix must equal the ID in `docs/`. Never renumber or rename an existing ID; new gamification heuristics continue from G11.
 - **Language.** English for code, identifiers, comments, docstrings, file and folder names, commits, PR text and agent docs (this file, `CLAUDE.md`, `docs/STATUS.md`, `docs/spec/`, `docs/adr/`, skills, hooks). Two exceptions stay in Portuguese: the thesis documents in `docs/` listed in the map, and the tool's user-facing text (CLI help and messages, report content), which matches the thesis. Existing Portuguese identifiers, subcommands, flags, category values and heuristic slugs (`avaliar`, `--plataforma`, `usabilidade`) are a public interface: renaming them needs the owner's approval.
 - **One branch per task**, created from an up-to-date `main`, merged before the next one starts. No stacked PRs: never branch from another open PR.
-- **Dependencies.** Add a package to `requirements.txt` only with a real import in `src/`. Today `src/` imports only `beautifulsoup4` outside the standard library.
+- **Dependencies.** `requirements.txt` lists exactly the third-party packages `src/` imports (beautifulsoup4, pyyaml, openpyxl, requests); `tests/unit/test_requirements.py` checks it. Test and lint tools go in `requirements-dev.txt`.
 - **Methodology.** No module outside `docs/metodologia.md` (for example, usage-log or engagement metrics) without the owner's approval.
 - **Formatting** goes in its own `style:` commit, never mixed with a behaviour change. Until the CI from PR #4 is on `main`, run black only on files your task touches.
 - **Sample platform.** Do not change `exemplo_plataforma/` in the same commit as the check it validates.
@@ -90,6 +90,4 @@ State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the d
 
 ## Known gaps
 
-- `requirements.txt` installs packages `src/` never imports (selenium, playwright, pandas, numpy, matplotlib, seaborn and others).
 - Accessibility covers only A1, B1, C1 and D1 of A1–D2.
-- Octalysis cd1–cd8 and the old g11–g15 checks are not in `docs/heuristicas.md`; keeping them is an owner decision.
