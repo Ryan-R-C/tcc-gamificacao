@@ -1,7 +1,7 @@
 # Heurísticas para Avaliação de Plataformas Gamificadas
 
 **TCC:** Avaliação Heurística e Revisão Sistemática de Estratégias de Gamificação em Plataformas de Ensino de Computação  
-**Versão:** 1.0  
+**Versão:** 1.1  
 **Data:** Dezembro 2026
 
 ---
@@ -78,6 +78,33 @@ Adaptado de Deterding et al. (2011), Hamari & Koivisto (2015), Octalysis (Chou)
 | G9 | Elementos Sociais | Possibilidade de comparação, cooperação ou competição com pares | Baixa |
 | G10 | Personalização | Usuário pode personalizar avatar, tema ou preferências de jogo | Baixa |
 
+### 3.1 Heurísticas complementares de gamificação (G11–G15)
+
+Elementos de jogo recorrentes na literatura da revisão, verificados além de G1–G10.
+
+| # | Heurística | Descrição | Nível de Severidade |
+|---|------------|-----------|---------------------|
+| G11 | Sistema de Progressão por Níveis | Mecânica clara de subida de nível (barra de XP, indicador de nível) | Alta |
+| G12 | Sistema de Conquistas (Badges) | Coleção visível de badges, medalhas ou troféus conquistados | Média |
+| G13 | Ranking Competitivo | Ranking ou placar que compara o desempenho com o de outros estudantes | Alta |
+| G14 | Trilha de Maestria | Representação visual da progressão de habilidades (árvore ou mapa de habilidades) | Média |
+| G15 | Manutenção de Sequência (Streak) | Incentivo à prática em dias consecutivos (sequência diária, formação de hábito) | Média |
+
+### 3.2 Core Drives do Octalysis (CD1–CD8)
+
+Adaptado de Chou (2015). Cada core drive é verificado pela presença de elementos de interface que o acionam.
+
+| # | Core Drive | Descrição | Nível de Severidade |
+|---|------------|-----------|---------------------|
+| CD1 | Significado Épico e Chamado | O estudante sente que faz parte de algo maior: missão, propósito, impacto, comunidade | Média |
+| CD2 | Desenvolvimento e Realização | Progresso, domínio e conquistas visíveis (níveis, XP, badges, troféus) | Alta |
+| CD3 | Criatividade e Feedback | O estudante pode criar algo (editor, construção) e ver o resultado | Média |
+| CD4 | Propriedade e Posse | Sensação de posse de perfil, avatar, inventário ou coleção | Média |
+| CD5 | Influência Social e Pertencimento | Ranking, equipes, compartilhamento, comentários, mentoria | Alta |
+| CD6 | Escassez e Impaciência | Conteúdo limitado no tempo ou em quantidade, exclusivo ou sazonal | Baixa |
+| CD7 | Imprevisibilidade e Curiosidade | Recompensas aleatórias, surpresas, mistério ou easter eggs | Baixa |
+| CD8 | Perda e Evitação | Receio de perder progresso, sequência ou status (prazos, expiração) | Média |
+
 ---
 
 ## 4. Heurísticas Educacionais (UDL - Universal Design for Learning)
@@ -96,7 +123,7 @@ Adaptado de Deterding et al. (2011), Hamari & Koivisto (2015), Octalysis (Chou)
 |----------|----------------------|------|
 | Usabilidade | H1-H10 | 30% |
 | Acessibilidade | A1-D2 | 30% |
-| Gamificação | G1-G10 | 25% |
+| Gamificação | G1-G15, CD1-CD8 | 25% |
 | Pedagogia | E1-E3 | 15% |
 
 ---

@@ -29,7 +29,7 @@ class TestCarregarHeuristicas(unittest.TestCase):
 
     def test_carrega_yaml_padrao(self):
         heuristicas = carregar_heuristicas(CONFIG_PADRAO)
-        self.assertEqual(len(heuristicas), 27)
+        self.assertEqual(len(heuristicas), 44)
         h1 = heuristicas["h1_visibilidade_estado"]
         self.assertEqual(h1.severidade, "alta")
         self.assertEqual(h1.peso, 1.0)
@@ -154,3 +154,32 @@ class TestAvaliarComConfig(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCatalogueCoversAnalyzers(unittest.TestCase):
+    """Every id the analyzers produce has an entry in heuristics.yaml."""
+
+    def test_every_result_id_is_in_the_yaml(self):
+        from pathlib import Path
+
+        from src.cli import CATEGORY_ANALYZERS
+        from src.utils.scraper import PlatformScraper
+
+        raiz = Path(__file__).resolve().parents[2]
+        catalogo = carregar_heuristicas(raiz / "src" / "config" / "heuristics.yaml")
+        scraper = PlatformScraper(str(raiz / "exemplo_plataforma"))
+        html = scraper.get_all_html_files()
+        ids = [
+            r.heuristica_id
+            for cls, _ in CATEGORY_ANALYZERS.values()
+            for r in cls(scraper).analyze_all(html)
+        ]
+        self.assertEqual([i for i in ids if i not in catalogo], [])
+
+    def test_wcag_a2_to_d2_are_in_the_yaml(self):
+        from pathlib import Path
+
+        raiz = Path(__file__).resolve().parents[2]
+        catalogo = carregar_heuristicas(raiz / "src" / "config" / "heuristics.yaml")
+        prefixos = {i.split("_", 1)[0] for i in catalogo}
+        self.assertTrue({"a2", "b2", "c2", "d2"} <= prefixos)
