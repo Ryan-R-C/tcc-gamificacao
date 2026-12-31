@@ -19,6 +19,11 @@ class Heuristica:
     recomendacoes: List[str] = field(default_factory=list)
 
 
+def class_selector(word: str) -> str:
+    """CSS selector for elements whose class or id contains the word."""
+    return f'[class*="{word}"], [id*="{word}"]'
+
+
 def find_selectors(
     scraper: PlatformScraper, html_files: List, seletores: List[str]
 ) -> List[str]:

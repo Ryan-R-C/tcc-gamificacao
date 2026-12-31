@@ -43,3 +43,18 @@ def test_binary_result_not_met_names_the_selectors():
     assert r.recomendacoes == ["Oferecer atalhos de teclado"]
     r.recomendacoes.append("x")
     assert H.recomendacoes == ["Oferecer atalhos de teclado"]
+
+
+def test_octalysis_checks_run_after_g1_to_g10_in_order(tmp_path):
+    from src.analyzers.gamification import GamificationAnalyzer
+    from src.analyzers.octalysis import OctalysisChecks
+
+    (tmp_path / "a.html").write_text("<p>x</p>", encoding="utf-8")
+    scraper = PlatformScraper(str(tmp_path))
+    ids = [
+        r.heuristica_id
+        for r in GamificationAnalyzer(scraper).analyze_all(scraper.get_all_html_files())
+    ]
+    assert issubclass(GamificationAnalyzer, OctalysisChecks)
+    assert [i.split("_")[0] for i in ids[10:18]] == [f"cd{n}" for n in range(1, 9)]
+    assert len(ids) == 23
