@@ -7,8 +7,10 @@ literature checks G11-G15 are kept after them.
 
 import re
 import unicodedata
+from dataclasses import dataclass, field
 from typing import List, Optional
 
+from src.analyzers.common import Heuristica, binary_result, find_selectors
 from src.models.result import EvaluationResult
 from src.utils.scraper import PlatformScraper
 from src.utils.validators import extract_keywords, clean_text
@@ -28,6 +30,28 @@ def _normalize(texto: str) -> str:
 def _whole_word(word: str) -> "re.Pattern[str]":
     """Pattern for the word not glued to other letters or digits."""
     return re.compile(rf"(?<![a-z0-9]){re.escape(_normalize(word))}(?![a-z0-9])")
+
+
+@dataclass(frozen=True)
+class Busca:
+    """Extra evidence a G1-G10 check looks for besides the YAML selectors.
+
+    `palavras` match anywhere inside a class or id, `palavras_inteiras` only
+    as a whole word; `keywords` are searched in the visible text and count
+    when at least `minimo_keywords` are found.
+    """
+
+    palavras: List[str] = field(default_factory=list)
+    keywords: List[str] = field(default_factory=list)
+    minimo_keywords: int = 1
+    seletores_extras: List[str] = field(default_factory=list)
+    palavras_inteiras: List[str] = field(default_factory=list)
+    keywords_palavra_inteira: bool = False
+
+
+def _seletores(seletor_css: str) -> List[str]:
+    """Split the comma-separated `seletor_css` of heuristics.yaml."""
+    return [s.strip() for s in seletor_css.split(",")]
 
 
 class GamificationAnalyzer:
@@ -545,10 +569,8 @@ class GamificationAnalyzer:
         padroes = [(p, _whole_word(p)) for p in palavras_inteiras]
         evidencias = []
         for file_path in html_files:
+            evidencias += find_selectors(self.scraper, [file_path], seletores)
             soup = self.scraper.parse_html(file_path)
-            for seletor in seletores:
-                if soup.select(seletor):
-                    evidencias.append(f"Encontrado '{seletor}' em {file_path.name}")
             for palavra in palavras:
                 if soup.select(_class_selector(palavra)):
                     evidencias.append(
@@ -599,337 +621,369 @@ class GamificationAnalyzer:
         return evidencias
 
     def _yaml_result(
-        self,
-        html_files: List,
-        heuristica_id: str,
-        heuristica_nome: str,
-        severidade: str,
-        seletores_yaml: str,
-        recomendacoes: List[str],
-        palavras: Optional[List[str]] = None,
-        keywords: Optional[List[str]] = None,
-        minimo_keywords: int = 1,
-        seletores_extras: Optional[List[str]] = None,
-        palavras_inteiras: Optional[List[str]] = None,
-        keywords_palavra_inteira: bool = False,
+        self, html_files: List, heuristica: Heuristica, busca: "Busca"
     ) -> EvaluationResult:
         """Binary result for a G1-G10 heuristic.
 
         Met when any `seletor_css` selector from heuristics.yaml, any legacy
         class/id word, or (when given) enough keywords in the visible text are
-        found in the HTML files. `seletores_extras` are CSS selectors checked
-        besides the YAML ones.
+        found in the HTML files. `busca.seletores_extras` are CSS selectors
+        checked besides the YAML ones.
         """
-        seletores = [s.strip() for s in seletores_yaml.split(",")]
         evidencias = self._find_selectors(
             html_files,
-            seletores + (seletores_extras or []),
-            palavras or [],
-            palavras_inteiras or [],
+            heuristica.seletores + busca.seletores_extras,
+            busca.palavras,
+            busca.palavras_inteiras,
         )
-        if keywords:
+        if busca.keywords:
             evidencias += self._find_keywords(
-                html_files, keywords, minimo_keywords, keywords_palavra_inteira
+                html_files,
+                busca.keywords,
+                busca.minimo_keywords,
+                busca.keywords_palavra_inteira,
             )
-        cumprida = bool(evidencias)
-        return EvaluationResult(
-            heuristica_id=heuristica_id,
-            heuristica_nome=heuristica_nome,
-            categoria="gamificacao",
-            cumprida=cumprida,
-            score=1.0 if cumprida else 0.0,
-            evidencias=(
-                evidencias
-                if cumprida
-                else [f"Nenhum elemento ({', '.join(seletores)}) encontrado"]
-            ),
-            recomendacoes=[] if cumprida else recomendacoes,
-            severidade=severidade,
-        )
+        return binary_result(heuristica, evidencias)
 
     def _check_g1_clear_objectives(self, html_files: List) -> EvaluationResult:
         """G1: Game and learning objectives are clearly defined and communicated."""
         return self._yaml_result(
             html_files,
-            "g1_clareza_objetivos",
-            "Clareza de objetivos",
-            "alta",
-            "[data-objetivo], .objective, .goal, .missao, .objetivo",
-            [
-                "Exibir os objetivos de aprendizagem e as metas do jogo em "
-                "destaque (ex.: .objetivo, .missao, [data-objetivo])"
-            ],
-            palavras=[
-                "goal",
-                "objetivo",
-                "objective",
-                "mission",
-                "missao",
-                "target",
-                "learning-objective",
-            ],
-            palavras_inteiras=["meta"],
+            Heuristica(
+                "g1_clareza_objetivos",
+                "Clareza de objetivos",
+                "gamificacao",
+                "alta",
+                _seletores("[data-objetivo], .objective, .goal, .missao, .objetivo"),
+                [
+                    "Exibir os objetivos de aprendizagem e as metas do jogo em "
+                    "destaque (ex.: .objetivo, .missao, [data-objetivo])"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "goal",
+                    "objetivo",
+                    "objective",
+                    "mission",
+                    "missao",
+                    "target",
+                    "learning-objective",
+                ],
+                palavras_inteiras=["meta"],
+            ),
         )
 
     def _check_g2_immediate_feedback(self, html_files: List) -> EvaluationResult:
         """G2: The user receives immediate feedback on their actions."""
         return self._yaml_result(
             html_files,
-            "g2_feedback_imediato",
-            "Feedback imediato",
-            "alta",
-            ".feedback, .toast, .notification, [data-feedback], .alert, .message",
-            [
-                "Dar feedback imediato após cada ação com mensagens, toasts ou "
-                "notificações (ex.: .feedback, .toast, [data-feedback])"
-            ],
-            palavras=[
-                "feedback",
-                "toast",
-                "notification",
-                "alert",
-                "message",
-                "snackbar",
-                "popup",
-                "alerta",
-                "retorno",
-            ],
+            Heuristica(
+                "g2_feedback_imediato",
+                "Feedback imediato",
+                "gamificacao",
+                "alta",
+                _seletores(
+                    ".feedback, .toast, .notification, [data-feedback], .alert, .message"
+                ),
+                [
+                    "Dar feedback imediato após cada ação com mensagens, toasts ou "
+                    "notificações (ex.: .feedback, .toast, [data-feedback])"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "feedback",
+                    "toast",
+                    "notification",
+                    "alert",
+                    "message",
+                    "snackbar",
+                    "popup",
+                    "alerta",
+                    "retorno",
+                ],
+            ),
         )
 
     def _check_g3_visible_progression(self, html_files: List) -> EvaluationResult:
         """G3: Visible progression elements (levels, badges, progress bars)."""
         return self._yaml_result(
             html_files,
-            "g3_progressao_visivel",
-            "Progressão visível",
-            "alta",
-            ".progress-bar, .level, .badge, .xp, [data-nivel], [data-pontos]",
-            [
-                "Mostrar a progressão do usuário com barras de progresso, níveis, "
-                "badges ou XP (ex.: .progress-bar, .level, [data-nivel])"
-            ],
-            palavras=[
-                "progress",
-                "progresso",
-                "completion",
-                "conclusao",
-                "percentage",
-                "percentual",
-                "xp-bar",
-                "skill-tree",
-            ],
-            seletores_extras=["[data-progress]", "[data-progresso]"],
+            Heuristica(
+                "g3_progressao_visivel",
+                "Progressão visível",
+                "gamificacao",
+                "alta",
+                _seletores(
+                    ".progress-bar, .level, .badge, .xp, [data-nivel], [data-pontos]"
+                ),
+                [
+                    "Mostrar a progressão do usuário com barras de progresso, níveis, "
+                    "badges ou XP (ex.: .progress-bar, .level, [data-nivel])"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "progress",
+                    "progresso",
+                    "completion",
+                    "conclusao",
+                    "percentage",
+                    "percentual",
+                    "xp-bar",
+                    "skill-tree",
+                ],
+                seletores_extras=["[data-progress]", "[data-progresso]"],
+            ),
         )
 
     def _check_g4_positive_reinforcement(self, html_files: List) -> EvaluationResult:
         """G4: Rewards are delivered for desired learning behaviours."""
         return self._yaml_result(
             html_files,
-            "g4_reforco_positivo",
-            "Reforço positivo",
-            "media",
-            ".recompensa, .conquista, .badge-ganho, [data-recompensa]",
-            [
-                "Entregar recompensas (pontos, conquistas, desbloqueios) logo após "
-                "comportamentos de aprendizagem desejados (ex.: .recompensa, "
-                ".conquista, [data-recompensa])"
-            ],
-            palavras=[
-                "reward",
-                "recompensa",
-                "achievement",
-                "conquista",
-                "medal",
-                "medalha",
-                "xp-gain",
-                "xp-ganho",
-                "unlock",
-                "desbloque",
-            ],
+            Heuristica(
+                "g4_reforco_positivo",
+                "Reforço positivo",
+                "gamificacao",
+                "media",
+                _seletores(".recompensa, .conquista, .badge-ganho, [data-recompensa]"),
+                [
+                    "Entregar recompensas (pontos, conquistas, desbloqueios) logo após "
+                    "comportamentos de aprendizagem desejados (ex.: .recompensa, "
+                    ".conquista, [data-recompensa])"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "reward",
+                    "recompensa",
+                    "achievement",
+                    "conquista",
+                    "medal",
+                    "medalha",
+                    "xp-gain",
+                    "xp-ganho",
+                    "unlock",
+                    "desbloque",
+                ],
+            ),
         )
 
     def _check_g5_coherent_narrative(self, html_files: List) -> EvaluationResult:
         """G5: A story or narrative context ties the game mechanics together."""
         return self._yaml_result(
             html_files,
-            "g5_narrativa_coerente",
-            "Narrativa coerente",
-            "media",
-            ".historia, .narrativa, .enredo, .lore",
-            [
-                "Criar uma narrativa (história, personagens, capítulos) que dê "
-                "sentido às atividades e mecânicas (ex.: .historia, .narrativa)"
-            ],
-            keywords=[
-                "história",
-                "narrativa",
-                "cenário",
-                "personagem",
-                "mundo",
-                "enredo",
-                "story",
-                "narrative",
-                "scenario",
-                "character",
-                "world",
-                "plot",
-                "capítulo",
-                "chapter",
-                "aventura",
-                "adventure",
-                "jornada",
-                "journey",
-            ],
-            minimo_keywords=2,
+            Heuristica(
+                "g5_narrativa_coerente",
+                "Narrativa coerente",
+                "gamificacao",
+                "media",
+                _seletores(".historia, .narrativa, .enredo, .lore"),
+                [
+                    "Criar uma narrativa (história, personagens, capítulos) que dê "
+                    "sentido às atividades e mecânicas (ex.: .historia, .narrativa)"
+                ],
+            ),
+            Busca(
+                keywords=[
+                    "história",
+                    "narrativa",
+                    "cenário",
+                    "personagem",
+                    "mundo",
+                    "enredo",
+                    "story",
+                    "narrative",
+                    "scenario",
+                    "character",
+                    "world",
+                    "plot",
+                    "capítulo",
+                    "chapter",
+                    "aventura",
+                    "adventure",
+                    "jornada",
+                    "journey",
+                ],
+                minimo_keywords=2,
+            ),
         )
 
     def _check_g6_clear_mechanics(self, html_files: List) -> EvaluationResult:
         """G6: Game rules are transparent and understandable."""
         return self._yaml_result(
             html_files,
-            "g6_clareza_mecanicas",
-            "Clareza de mecânicas",
-            "media",
-            ".regras, .como-jogar, .tutorial, [data-regras]",
-            [
-                "Explicar as regras do jogo (como ganhar pontos, subir de nível e "
-                "desbloquear conteúdo) em uma seção 'Como jogar' ou tutorial "
-                "(ex.: .regras, .como-jogar, [data-regras])"
-            ],
-            palavras=[
-                "regras",
-                "rules",
-                "como-jogar",
-                "how-to-play",
-                "tutorial",
-            ],
-            keywords=[
-                "como jogar",
-                "regras do jogo",
-                "como ganhar",
-                "como pontuar",
-                "how to play",
-                "game rules",
-            ],
+            Heuristica(
+                "g6_clareza_mecanicas",
+                "Clareza de mecânicas",
+                "gamificacao",
+                "media",
+                _seletores(".regras, .como-jogar, .tutorial, [data-regras]"),
+                [
+                    "Explicar as regras do jogo (como ganhar pontos, subir de nível e "
+                    "desbloquear conteúdo) em uma seção 'Como jogar' ou tutorial "
+                    "(ex.: .regras, .como-jogar, [data-regras])"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "regras",
+                    "rules",
+                    "como-jogar",
+                    "how-to-play",
+                    "tutorial",
+                ],
+                keywords=[
+                    "como jogar",
+                    "regras do jogo",
+                    "como ganhar",
+                    "como pontuar",
+                    "how to play",
+                    "game rules",
+                ],
+            ),
         )
 
     def _check_g7_challenge_balance(self, html_files: List) -> EvaluationResult:
         """G7: Challenge level matches the user's skills (flow)."""
         return self._yaml_result(
             html_files,
-            "g7_equilibrio_desafio",
-            "Equilíbrio de desafio",
-            "alta",
-            ".dificuldade, .nivel-dificuldade, [data-dificuldade]",
-            [
-                "Oferecer níveis de dificuldade ou desafio adaptativo alinhado à "
-                "habilidade do usuário (ex.: .dificuldade, [data-dificuldade])"
-            ],
-            keywords=[
-                "fácil",
-                "médio",
-                "difícil",
-                "easy",
-                "medium",
-                "hard",
-                "iniciante",
-                "intermediário",
-                "avançado",
-                "beginner",
-                "intermediate",
-                "advanced",
-                "adaptativo",
-                "adaptive",
-                "dinâmico",
-                "dynamic",
-                "nivel",
-                "dificuldade",
-                "difficulty",
-            ],
-            minimo_keywords=2,
-            keywords_palavra_inteira=True,
+            Heuristica(
+                "g7_equilibrio_desafio",
+                "Equilíbrio de desafio",
+                "gamificacao",
+                "alta",
+                _seletores(".dificuldade, .nivel-dificuldade, [data-dificuldade]"),
+                [
+                    "Oferecer níveis de dificuldade ou desafio adaptativo alinhado à "
+                    "habilidade do usuário (ex.: .dificuldade, [data-dificuldade])"
+                ],
+            ),
+            Busca(
+                keywords=[
+                    "fácil",
+                    "médio",
+                    "difícil",
+                    "easy",
+                    "medium",
+                    "hard",
+                    "iniciante",
+                    "intermediário",
+                    "avançado",
+                    "beginner",
+                    "intermediate",
+                    "advanced",
+                    "adaptativo",
+                    "adaptive",
+                    "dinâmico",
+                    "dynamic",
+                    "nivel",
+                    "dificuldade",
+                    "difficulty",
+                ],
+                minimo_keywords=2,
+                keywords_palavra_inteira=True,
+            ),
         )
 
     def _check_g8_user_autonomy(self, html_files: List) -> EvaluationResult:
         """G8: The user controls choices and the learning path."""
         return self._yaml_result(
             html_files,
-            "g8_autonomia_usuario",
-            "Autonomia do usuário",
-            "media",
-            "[data-escolha], .caminho, .opcao",
-            [
-                "Permitir que o usuário escolha trilhas, módulos ou caminhos de "
-                "aprendizagem (ex.: [data-escolha], .caminho, .opcao)"
-            ],
-            palavras=[
-                "path",
-                "trilha",
-                "track",
-                "choose",
-                "escolha",
-                "option",
-                "opcao",
-                "elective",
-                "branch",
-                "learning-path",
-                "curriculum",
-                "module",
-            ],
+            Heuristica(
+                "g8_autonomia_usuario",
+                "Autonomia do usuário",
+                "gamificacao",
+                "media",
+                _seletores("[data-escolha], .caminho, .opcao"),
+                [
+                    "Permitir que o usuário escolha trilhas, módulos ou caminhos de "
+                    "aprendizagem (ex.: [data-escolha], .caminho, .opcao)"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "path",
+                    "trilha",
+                    "track",
+                    "choose",
+                    "escolha",
+                    "option",
+                    "opcao",
+                    "elective",
+                    "branch",
+                    "learning-path",
+                    "curriculum",
+                    "module",
+                ],
+            ),
         )
 
     def _check_g9_social_elements(self, html_files: List) -> EvaluationResult:
         """G9: Comparison, cooperation or competition with peers."""
         return self._yaml_result(
             html_files,
-            "g9_elementos_sociais",
-            "Elementos sociais",
-            "baixa",
-            ".ranking, .leaderboard, .social, .compartilhar",
-            [
-                "Adicionar ranking, equipes, compartilhamento ou discussão entre "
-                "pares (ex.: .ranking, .leaderboard, .compartilhar)"
-            ],
-            palavras=[
-                "leaderboard",
-                "ranking",
-                "team",
-                "equipe",
-                "group",
-                "grupo",
-                "collaborate",
-                "share",
-                "compartilhar",
-                "mentor",
-                "peer",
-                "discussion",
-                "forum",
-            ],
+            Heuristica(
+                "g9_elementos_sociais",
+                "Elementos sociais",
+                "gamificacao",
+                "baixa",
+                _seletores(".ranking, .leaderboard, .social, .compartilhar"),
+                [
+                    "Adicionar ranking, equipes, compartilhamento ou discussão entre "
+                    "pares (ex.: .ranking, .leaderboard, .compartilhar)"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "leaderboard",
+                    "ranking",
+                    "team",
+                    "equipe",
+                    "group",
+                    "grupo",
+                    "collaborate",
+                    "share",
+                    "compartilhar",
+                    "mentor",
+                    "peer",
+                    "discussion",
+                    "forum",
+                ],
+            ),
         )
 
     def _check_g10_personalization(self, html_files: List) -> EvaluationResult:
         """G10: The user can personalize avatar, theme or game preferences."""
         return self._yaml_result(
             html_files,
-            "g10_personalizacao",
-            "Personalização",
-            "baixa",
-            "[data-avatar], .avatar, .tema, .configuracao, .preferencia",
-            [
-                "Permitir personalizar avatar, tema ou preferências de jogo "
-                "(ex.: .avatar, .tema, .preferencia)"
-            ],
-            palavras=[
-                "avatar",
-                "theme",
-                "tema",
-                "settings",
-                "configuracoes",
-                "preferences",
-                "customize",
-                "personalizar",
-                "skin",
-            ],
+            Heuristica(
+                "g10_personalizacao",
+                "Personalização",
+                "gamificacao",
+                "baixa",
+                _seletores(
+                    "[data-avatar], .avatar, .tema, .configuracao, .preferencia"
+                ),
+                [
+                    "Permitir personalizar avatar, tema ou preferências de jogo "
+                    "(ex.: .avatar, .tema, .preferencia)"
+                ],
+            ),
+            Busca(
+                palavras=[
+                    "avatar",
+                    "theme",
+                    "tema",
+                    "settings",
+                    "configuracoes",
+                    "preferences",
+                    "customize",
+                    "personalizar",
+                    "skin",
+                ],
+            ),
         )
 
     # ===== ADDITIONAL LITERATURE-BASED HEURISTICS (G11-G15) =====

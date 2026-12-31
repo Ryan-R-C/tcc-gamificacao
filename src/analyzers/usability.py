@@ -4,6 +4,7 @@ import re
 import unicodedata
 from typing import List, Optional
 
+from src.analyzers.common import Heuristica, binary_result, find_selectors
 from src.models.result import EvaluationResult
 from src.utils.scraper import PlatformScraper
 
@@ -249,41 +250,12 @@ class UsabilityAnalyzer:
         decomposto = unicodedata.normalize("NFKD", texto)
         return "".join(c for c in decomposto if not unicodedata.combining(c)).casefold()
 
-    def _find_selectors(self, html_files: List, seletores: List[str]) -> List[str]:
-        """Return evidence for the CSS selectors found in the HTML files."""
-        evidencias = []
-        for file_path in html_files:
-            soup = self.scraper.parse_html(file_path)
-            for seletor in seletores:
-                if soup.select(seletor):
-                    evidencias.append(f"Encontrado '{seletor}' em {file_path.name}")
-        return evidencias
-
     def _selector_result(
-        self,
-        html_files: List,
-        seletores: List[str],
-        heuristica_id: str,
-        heuristica_nome: str,
-        severidade: str,
-        recomendacoes: List[str],
+        self, html_files: List, heuristica: Heuristica
     ) -> EvaluationResult:
-        """Binary result: met when any selector is found."""
-        evidencias = self._find_selectors(html_files, seletores)
-        cumprida = bool(evidencias)
-        return EvaluationResult(
-            heuristica_id=heuristica_id,
-            heuristica_nome=heuristica_nome,
-            categoria="usabilidade",
-            cumprida=cumprida,
-            score=1.0 if cumprida else 0.0,
-            evidencias=(
-                evidencias
-                if cumprida
-                else [f"Nenhum elemento ({', '.join(seletores)}) encontrado"]
-            ),
-            recomendacoes=[] if cumprida else recomendacoes,
-            severidade=severidade,
+        """Binary result: met when any selector of the heuristic is found."""
+        return binary_result(
+            heuristica, find_selectors(self.scraper, html_files, heuristica.seletores)
         )
 
     def _check_match_real_world(self, html_files: List) -> Optional[EvaluationResult]:
@@ -337,14 +309,17 @@ class UsabilityAnalyzer:
         """
         resultado = self._selector_result(
             html_files,
-            self.SELETORES_H3,
-            "h3_controle_liberdade",
-            "Controle e liberdade do usuário",
-            "media",
-            [
-                "Adicionar botões de cancelar, voltar ou fechar "
-                "(ex.: .btn-cancel, .btn-voltar, [data-cancel])"
-            ],
+            Heuristica(
+                "h3_controle_liberdade",
+                "Controle e liberdade do usuário",
+                "usabilidade",
+                "media",
+                self.SELETORES_H3,
+                [
+                    "Adicionar botões de cancelar, voltar ou fechar "
+                    "(ex.: .btn-cancel, .btn-voltar, [data-cancel])"
+                ],
+            ),
         )
         padrao = re.compile(rf"^(?:{'|'.join(self.TEXTOS_SAIDA_H3)})\b")
         evidencias_texto = []
@@ -373,40 +348,49 @@ class UsabilityAnalyzer:
         """H7: Check for accelerators (keyboard shortcuts) for expert users."""
         return self._selector_result(
             html_files,
-            self.SELETORES_H7,
-            "h7_flexibilidade_eficiencia",
-            "Flexibilidade e eficiência de uso",
-            "baixa",
-            [
-                "Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) "
-                "para ações frequentes"
-            ],
+            Heuristica(
+                "h7_flexibilidade_eficiencia",
+                "Flexibilidade e eficiência de uso",
+                "usabilidade",
+                "baixa",
+                self.SELETORES_H7,
+                [
+                    "Oferecer atalhos de teclado (atributo accesskey ou [data-shortcut]) "
+                    "para ações frequentes"
+                ],
+            ),
         )
 
     def _check_error_recovery(self, html_files: List) -> Optional[EvaluationResult]:
         """H9: Check for areas for clear, announced error messages."""
         return self._selector_result(
             html_files,
-            self.SELETORES_H9,
-            "h9_ajuda_reconhecer_erros",
-            "Ajuda para reconhecer, diagnosticar e recuperar erros",
-            "alta",
-            [
-                "Exibir mensagens de erro em linguagem clara, com sugestão de correção, "
-                'em elementos .error ou com role="alert" para leitores de tela'
-            ],
+            Heuristica(
+                "h9_ajuda_reconhecer_erros",
+                "Ajuda para reconhecer, diagnosticar e recuperar erros",
+                "usabilidade",
+                "alta",
+                self.SELETORES_H9,
+                [
+                    "Exibir mensagens de erro em linguagem clara, com sugestão de correção, "
+                    'em elementos .error ou com role="alert" para leitores de tela'
+                ],
+            ),
         )
 
     def _check_help_documentation(self, html_files: List) -> Optional[EvaluationResult]:
         """H10: Check that help, a tutorial or a guide is available."""
         return self._selector_result(
             html_files,
-            self.SELETORES_H10,
-            "h10_ajuda_documentacao",
-            "Ajuda e documentação",
-            "baixa",
-            [
-                "Adicionar seção de ajuda, tutorial ou guia de uso "
-                "(ex.: .ajuda, .tutorial, [data-tutorial])"
-            ],
+            Heuristica(
+                "h10_ajuda_documentacao",
+                "Ajuda e documentação",
+                "usabilidade",
+                "baixa",
+                self.SELETORES_H10,
+                [
+                    "Adicionar seção de ajuda, tutorial ou guia de uso "
+                    "(ex.: .ajuda, .tutorial, [data-tutorial])"
+                ],
+            ),
         )
