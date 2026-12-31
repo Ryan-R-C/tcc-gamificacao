@@ -1,0 +1,7 @@
+# Tests, lint and type check, pinned to the versions CI uses.
+-r requirements.txt
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pylint==3.3.*
+black==26.5.1
+mypy==2.3.1
