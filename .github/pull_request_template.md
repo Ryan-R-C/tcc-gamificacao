@@ -13,7 +13,7 @@ python -m src.cli avaliar --plataforma exemplo_plataforma --categorias usabilida
 
 ## Checklist
 
-- [ ] Base `main`, not depending on another open PR (no stack).
+- [ ] Base `main`, with the merge order of the stack in the description ("Stack: #A → #B. This is 1 of 2.").
 - [ ] New test for the behaviour, failing without the change.
 - [ ] `pytest tests/ -v` green.
 - [ ] `pylint src/ --disable=import-error` clean and `black --check` clean on the touched files (black 26.5.1; the whole `src/ tests/` once the CI from #4 is on `main`).

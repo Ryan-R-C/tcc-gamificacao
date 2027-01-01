@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code SessionStart hook: whatever this script prints goes into the session context.
-# Shows the branch, warns on main, counts uncommitted files and pastes docs/STATUS.md.
+# Shows the branch, warns on main, counts uncommitted files and pastes .claude/MEMORY.md and docs/STATUS.md.
 # Manual test: echo '{"source":"startup"}' | bash .claude/hooks/session_start.sh
 set -u
 
@@ -27,6 +27,15 @@ if [ ! -d venv ] && [ ! -d .venv ] && [ -z "${VIRTUAL_ENV:-}" ]; then
   echo "No venv found: python -m venv venv && source venv/bin/activate && pip install -r requirements-dev.txt"
 fi
 echo
+if [ -f .claude/MEMORY.md ]; then
+  echo "### .claude/MEMORY.md (continue from its next step; update and commit it at the end of each stage)"
+  echo
+  cat .claude/MEMORY.md
+  echo
+else
+  echo ".claude/MEMORY.md is missing: create it (see CLAUDE.md)."
+  echo
+fi
 if [ -f docs/STATUS.md ]; then
   echo "### docs/STATUS.md"
   echo

@@ -1,6 +1,6 @@
 # AGENTS.md — tcc-gamificacao
 
-Rules for every coding agent (Claude Code, Codex, Cursor and others) and for human contributors. This file is the single source of the rules; `CLAUDE.md` imports it and only adds Claude Code notes.
+Rules for every coding agent (Claude Code, Codex, Cursor and others) and for human contributors. This file is the single source of the rules; `CLAUDE.md` imports it and adds the Claude Code workflow (memory in `.claude/MEMORY.md`, compaction, subagents in worktrees).
 
 Goal: undergraduate thesis (TCC) for UNINTER. A PRISMA systematic literature review plus a command-line tool that statically evaluates the HTML of gamified learning platforms against Nielsen (H1–H10), WCAG 2.1 (A1–D2), gamification (G1–G15, CD1–CD8) and UDL (E1–E3) heuristics.
 
@@ -8,6 +8,7 @@ Goal: undergraduate thesis (TCC) for UNINTER. A PRISMA systematic literature rev
 
 - `docs/heuristicas.md`, `docs/metodologia.md`, `docs/protocolo_prisma.md`, `docs/templates_extracao.md`: the thesis plan and the source of truth for scope. Written in Portuguese.
 - `docs/STATUS.md`: today's state and next steps, at most 30 lines. Read it before any task.
+- `.claude/MEMORY.md`: the working plan (current stage, next step, open PRs and merge order, owner decisions). Read it at the start of a session; update and commit it at the end of each stage.
 - `src/cli.py`: subcommands `avaliar` and `recomendar`. Run as `python -m src.cli` or `tcc-avaliar` (entry point in `setup.py`).
 - `src/analyzers/`: `usability.py` (H1–H10), `accessibility.py` (A1–D2), `gamification.py` (G1–G15 and Octalysis CD1–CD8), `content.py` (E1–E3). 44 checks in total, one per entry of `heuristics.yaml`.
 - `src/reporters/`: `html_report.py` (HTML, JSON, Markdown and CSV reporters), `recommendations.py` and `comparison.py`.
@@ -60,7 +61,7 @@ State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the d
 - **Scope lives in `docs/`.** A new or changed heuristic goes into `docs/heuristicas.md` first, then into `src/config/heuristics.yaml`, then into code. Only the owner changes the four thesis documents.
 - **Heuristic IDs.** `docs/heuristicas.md` uses `H1`, `A1`, `G10`, `E3`. The yaml and the code use `<id>_<slug>` in lower case with a Portuguese slug (`h1_visibilidade_estado`, `g10_personalizacao`); the prefix must equal the ID in `docs/`. Never renumber or rename an existing ID; new gamification heuristics continue from G11.
 - **Language.** English for code, identifiers, comments, docstrings, file and folder names, commits, PR text and agent docs (this file, `CLAUDE.md`, `docs/STATUS.md`, `docs/spec/`, `docs/adr/`, skills, hooks). Two exceptions stay in Portuguese: the thesis documents in `docs/` listed in the map, and the tool's user-facing text (CLI help and messages, report content), which matches the thesis. Existing Portuguese identifiers, subcommands, flags, category values and heuristic slugs (`avaliar`, `--plataforma`, `usabilidade`) are a public interface: renaming them needs the owner's approval.
-- **One branch per task**, created from an up-to-date `main`, merged before the next one starts. No stacked PRs: never branch from another open PR.
+- **One branch and one PR per task, stacked.** The first branch of a stack starts from an up-to-date `main`; each next one starts from the previous task's branch. Every PR has base `main` and gives the merge order in its description. The owner merges in that order; after the merges, check that every branch reached `main` and open a rescue PR if one did not.
 - **Dependencies.** `requirements.txt` lists exactly the third-party packages `src/` imports (beautifulsoup4, pyyaml, openpyxl, requests); `tests/unit/test_requirements.py` checks it. Test and lint tools go in `requirements-dev.txt`.
 - **Methodology.** No module outside `docs/metodologia.md` (for example, usage-log or engagement metrics) without the owner's approval.
 - **Formatting** goes in its own `style:` commit, never mixed with a behaviour change. Until the CI from PR #4 is on `main`, run black only on files your task touches.
@@ -69,7 +70,7 @@ State of `main` on 2026-12-30: 230 tests pass; `pylint` (all checks except the d
 ## Commits and pull requests
 
 - Conventional Commits in English, imperative mood, no trailing period: `type(scope): description`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `ci`, `chore`. Example: `docs(readme): show the avaliar command that works`. Older commits on `main` are in Portuguese; do not rewrite them.
-- One pull request per task, base `main`, title in the same format as the commit, body from `.github/pull_request_template.md`. Agents never merge.
+- One pull request per task, base `main`, title in the same format as the commit, body from `.github/pull_request_template.md` with the merge order of the stack. Agents never merge, and ask for a merge only when every PR of the stack has green CI and no conflict.
 
 ## Definition of done
 
