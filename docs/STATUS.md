@@ -12,13 +12,12 @@ Updated 2026-12-31. At most 30 lines.
 
 ## Open PRs (stack, all with base `main`; merge in this order)
 
-- #47 shared selector check (`src/analyzers/common.py`; duplicate-code on) ← #48 Octalysis CD1–CD8 in `src/analyzers/octalysis.py` (too-many-lines on) ← #49 this STATUS.
+- #50 Claude Code workflow: `.claude/MEMORY.md`, stacked PRs in AGENTS.md, worktree swarm and compaction in CLAUDE.md.
 
 ## Owner decisions
 
 1. The ids of cd1–cd8 and g11–g15 keep their English slugs (`g11_level_progression`); AGENTS.md asks for Portuguese slugs but forbids renaming an id.
 2. The severity criterion formula of the scorecard (not spelled out in §8): see `src/metrics/scorecard.py`.
-3. AGENTS.md says "one branch per task ... No stacked PRs", but the owner's rule (24/12, repeated 31/12) is to stack PRs with the merge order in each description. Update AGENTS.md to match, or keep the difference.
 
 ## Next steps (no owner decision needed)
 

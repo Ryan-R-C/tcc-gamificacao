@@ -1,6 +1,6 @@
 ---
 name: next-task
-description: Takes the first next step in docs/STATUS.md (or the task given as argument) to a commit on a new branch from main, with a test, the checks and STATUS updated. Never pushes or opens a PR without the owner.
+description: Takes the next step of .claude/MEMORY.md or docs/STATUS.md (or the task given as argument) to a commit on a new branch, with a test, the checks and STATUS updated. Never pushes or opens a PR without the owner.
 disable-model-invocation: true
 argument-hint: "[optional task; without it, step 1 of Next steps]"
 ---
@@ -10,9 +10,9 @@ argument-hint: "[optional task; without it, step 1 of Next steps]"
 Follow `AGENTS.md`. Requested task: $ARGUMENTS
 
 1. **Starting point.** `git status` must be clean; if it is not, stop and show what is pending. Run `git fetch origin`.
-2. **Pick.** Without an argument, the task is step 1 of "Next steps" in `docs/STATUS.md`. If a step is the owner's (closing, merging or rebasing open PRs, repository settings), skip to the first step an agent can do and say so.
+2. **Pick.** Without an argument, the task is the next step in `.claude/MEMORY.md`, or else step 1 of "Next steps" in `docs/STATUS.md`. If a step is the owner's (closing, merging or rebasing open PRs, repository settings), skip to the first step an agent can do and say so.
 3. **Scope.** Check the task against `docs/heuristicas.md` and `docs/metodologia.md`. Stop and ask if it needs a new heuristic, a change to the thesis documents or `src/config/heuristics.yaml`, a module outside the methodology, a new dependency, or a rename of an existing subcommand, flag, category or heuristic ID: those decisions are the owner's.
-4. **Branch.** `git switch -c <type>/<short-topic> origin/main` (for example `docs/readme-avaliar-command`). Never from the branch of an open PR.
+4. **Branch.** `git switch -c <type>/<short-topic> origin/main` (for example `docs/readme-avaliar-command`), or from the previous task's branch when the task continues an open stack.
 5. **Test first.** Write the test in `tests/unit/` or `tests/integration/` and confirm with `pytest tests/ -v` that it fails for the right reason.
 6. **Smallest change.** Implement only what the task asks. New code, comments and docstrings in English; user-facing CLI and report text in Portuguese, like the rest of the tool. Do not change `exemplo_plataforma/` in the same commit as the check it validates.
 7. **Checks.**
