@@ -43,3 +43,10 @@ The main session is the orchestrator: it plans, delegates, reviews and talks to 
 - **Next task.** `/next-task [task]` takes the next step of `.claude/MEMORY.md` (or `docs/STATUS.md`, or the task you pass) to a commit. Only the owner invokes it; it never pushes or opens a PR without a yes.
 - **Permissions** (`.claude/settings.json`). Tests, the CLI, pylint, mypy, `black --check`, `sha256sum` and local git (read, switch, add, commit, fetch) run without asking. Formatting with black, `pip install`, `git push`, `gh pr create`/`merge`, `gh api`, `rm -rf`, `git reset --hard` and edits to the four thesis documents or `src/config/heuristics.yaml` ask first. Reading `.env` files, force-pushing and pushing to `main` are denied.
 - **Personal settings** go in `.claude/settings.local.json`, which git ignores.
+
+## Branch names
+
+- Name every branch in English, as `<type>/<short-description>` in lowercase kebab-case: `feat/spec-index`, `fix/lost-queue-reservation`, `docs/rule-traceability`.
+- Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `style`, and `swarm` for parallel swarm tasks.
+- A stage or roadmap task goes in the description, after the type: `feat/stage-04-presidio-anonymizer`, `feat/t-11-trama-plan`.
+- No Portuguese words, no generated names such as `claude/modest-shannon-m98ybh`, and no bare numbers such as `pr-8`. If a tool creates a branch with such a name, rename it before the first push (`git branch -m <new-name>`).
